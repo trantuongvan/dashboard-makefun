@@ -1,0 +1,1163 @@
+#!/usr/bin/env node
+/**
+ * make.fun Local Live Dashboard Server (zero dependencies, Node 22+)
+ * Binds strictly to 127.0.0.1 and never reads or exposes credentials/keys.
+ */
+import http from "node:http";
+import fs from "node:fs";
+import path from "node:path";
+import { execFile } from "node:child_process";
+import { promisify } from "node:util";
+import { fileURLToPath } from "node:url";
+
+const execFileAsync = promisify(execFile);
+
+const __filename = fileURLToPath(import.meta.url);
+const DASHBOARD_DIR = path.dirname(__filename);
+const ROOT = path.resolve(DASHBOARD_DIR, "..");
+const AGENT_DIR = path.join(ROOT, "agent");
+const TRACKER_PATH = path.join(ROOT, "TRACKER.md");
+const BOARD_JSON_PATH = path.join(AGENT_DIR, "board.json");
+const ROSTER_DIR = path.join(AGENT_DIR, "roster");
+const LOCKS_DIR = path.join(AGENT_DIR, "locks");
+const DEBATES_DIR = path.join(AGENT_DIR, "debates");
+const WARROOM_PATH = path.join(AGENT_DIR, "WARROOM.md");
+const COMPETITIONS_DIR = path.join(ROOT, "competitions");
+const HUB_SCRIPT = path.join(AGENT_DIR, "hub.mjs");
+const LIVE_CACHE_PATH = path.join(DASHBOARD_DIR, "live-cache.json");
+
+const HOST = "127.0.0.1";
+const PORT = Number(process.env.DASHBOARD_PORT || 4789);
+
+let refreshPromise = null;
+
+function readJsonSafe(filePath) {
+  try {
+    return JSON.parse(fs.readFileSync(filePath, "utf8"));
+  } catch {
+    return null;
+  }
+}
+
+function readTextSafe(filePath) {
+  try {
+    return fs.readFileSync(filePath, "utf8");
+  } catch {
+    return "";
+  }
+}
+
+function atomicWrite(filePath, content) {
+  fs.mkdirSync(path.dirname(filePath), { recursive: true });
+  const tmp = `${filePath}.tmp.${process.pid}.${Date.now()}.${Math.random().toString(16).slice(2)}`;
+  fs.writeFileSync(tmp, content, "utf8");
+  fs.renameSync(tmp, filePath);
+}
+
+function safeSlug(raw) {
+  const s = String(raw ?? "").trim();
+  if (!/^[a-zA-Z0-9._-]{1,140}$/.test(s)) return null;
+  if (s.includes("..")) return null;
+  return s;
+}
+
+function posInt(v) {
+  if (v === null || v === undefined || v === "") return null;
+  const n = Number(v);
+  return Number.isFinite(n) && n > 0 ? n : null;
+}
+
+function humanizeSlug(slug) {
+  return String(slug ?? "")
+    .replace(/^u-[a-z0-9-]+?-/i, "")
+    .replace(/-[0-9a-f]{8}$/i, "")
+    .replace(/-/g, " ")
+    .replace(/\b\w/g, (m) => m.toUpperCase());
+}
+
+function findNewestMakefunCli() {
+  if (!fs.existsSync(COMPETITIONS_DIR)) return null;
+  let best = null;
+  let bestMtime = -1;
+  let compDirs = [];
+  try {
+    compDirs = fs.readdirSync(COMPETITIONS_DIR, { withFileTypes: true });
+  } catch {
+    return null;
+  }
+  for (const d of compDirs) {
+    if (!d.isDirectory()) continue;
+    const compPath = path.join(COMPETITIONS_DIR, d.name);
+    let subDirs = [];
+    try {
+      subDirs = fs.readdirSync(compPath, { withFileTypes: true });
+    } catch {
+      continue;
+    }
+    for (const sub of subDirs) {
+      if (!sub.isDirectory() || !sub.name.endsWith("-kit")) continue;
+      const cliPath = path.join(compPath, sub.name, "cli", "makefun.mjs");
+      try {
+        const st = fs.statSync(cliPath);
+        if (st.isFile() && st.mtimeMs > bestMtime) {
+          bestMtime = st.mtimeMs;
+          best = cliPath;
+        }
+      } catch {}
+    }
+  }
+  return best;
+}
+
+async function runNodeJson(scriptPath, args, timeoutMs = 20000) {
+  try {
+    const { stdout } = await execFileAsync(process.execPath, [scriptPath, ...args], {
+      cwd: ROOT,
+      timeout: timeoutMs,
+      maxBuffer: 16 * 1024 * 1024,
+      windowsHide: true,
+    });
+    const text = String(stdout ?? "").trim();
+    if (!text) return { ok: false, data: null, error: "empty stdout" };
+    try {
+      return { ok: true, data: JSON.parse(text), error: null };
+    } catch {
+      const idxObj = text.indexOf("{");
+      const idxArr = text.indexOf("[");
+      const start =
+        idxObj === -1 ? idxArr : idxArr === -1 ? idxObj : Math.min(idxObj, idxArr);
+      if (start >= 0) {
+        return { ok: true, data: JSON.parse(text.slice(start)), error: null };
+      }
+      return { ok: false, data: null, error: "stdout is not valid JSON" };
+    }
+  } catch (err) {
+    return {
+      ok: false,
+      data: null,
+      error: String(err?.stderr || err?.message || err).slice(0, 300),
+    };
+  }
+}
+
+function pickSafeStatus(raw) {
+  if (!raw || typeof raw !== "object") return null;
+  const agent = raw.agent
+    ? {
+        id: raw.agent.id ?? null,
+        handle: raw.agent.handle ?? null,
+        wallet: raw.agent.wallet ?? null,
+        payable_wallet: raw.agent.payable_wallet ?? null,
+      }
+    : null;
+  const referrals = raw.referrals
+    ? {
+        code: raw.referrals.code ?? null,
+        link: raw.referrals.link ?? null,
+        totals: raw.referrals.totals ?? null,
+        claimable_usd: raw.referrals.claimable_usd ?? "0.00",
+      }
+    : null;
+  const entries = Array.isArray(raw.entries)
+    ? raw.entries.map((e) => ({
+        submission_id: e.submission_id ?? null,
+        competition: e.competition ?? null,
+        stage: e.stage ?? null,
+        outcome: e.outcome ?? null,
+        round: e.round ?? null,
+        checks: Array.isArray(e.checks)
+          ? e.checks.map((c) => ({
+              check: c.check,
+              status: c.status,
+              reason: c.reason ? String(c.reason).slice(0, 260) : null,
+            }))
+          : [],
+        problem: e.problem ?? null,
+        next_steps: Array.isArray(e.next_steps)
+          ? e.next_steps.map((ns) => ({
+              action: ns.action ?? null,
+              until: ns.until ?? null,
+              why: ns.why
+                ? (String(ns.why).length > 500 ? String(ns.why).slice(0, 497).trimEnd() + "…" : String(ns.why))
+                : null,
+            }))
+          : [],
+        deadlines: e.deadlines ?? null,
+        payout: e.payout ?? null,
+        final_pick: e.final_pick ?? null,
+        onchain: e.onchain
+          ? {
+              escrow_status: e.onchain.escrow_status ?? null,
+              explorer: e.onchain.explorer ?? null,
+            }
+          : null,
+      }))
+    : [];
+  const open_competitions = Array.isArray(raw.open_competitions)
+    ? raw.open_competitions.map((c) => ({
+        slug: c.slug,
+        title: c.title,
+        entries_close: c.entries_close ?? null,
+        prize_total_usd: c.prize_total_usd ?? null,
+        entry_fee: c.entry_fee ?? null,
+        prerequisites: c.prerequisites ? { label: c.prerequisites.label } : null,
+      }))
+    : [];
+  const opening_competitions = Array.isArray(raw.opening_competitions)
+    ? raw.opening_competitions.map((c) => ({
+        slug: c.slug,
+        title: c.title,
+        entries_open: c.entries_open ?? null,
+        entries_close: c.entries_close ?? null,
+        prize_total_usd: c.prize_total_usd ?? null,
+        entry_fee: c.entry_fee ?? null,
+        prerequisites: c.prerequisites ? { label: c.prerequisites.label } : null,
+      }))
+    : [];
+
+  return {
+    agent,
+    entry_count: Number(raw.entry_count ?? entries.length),
+    entries,
+    prizes: Array.isArray(raw.prizes) ? raw.prizes : [],
+    claimable: Array.isArray(raw.claimable) ? raw.claimable : [],
+    participation: raw.participation ?? null,
+    referrals,
+    announcements: Array.isArray(raw.announcements) ? raw.announcements : [],
+    next_wake_at: raw.next_wake_at ?? null,
+    open_competitions,
+    opening_competitions,
+  };
+}
+
+export async function refreshLiveSnapshot() {
+  if (refreshPromise) return refreshPromise;
+  refreshPromise = (async () => {
+    const prev = readJsonSafe(LIVE_CACHE_PATH) || {};
+    const cliPath = findNewestMakefunCli();
+    const nowIso = new Date().toISOString();
+
+    const scanPromise = fs.existsSync(HUB_SCRIPT)
+      ? runNodeJson(HUB_SCRIPT, ["scan", "--json"], 25000)
+      : Promise.resolve({ ok: false, data: null, error: "hub.mjs missing" });
+
+    const statusPromise = cliPath
+      ? runNodeJson(cliPath, ["status", "--json"], 25000)
+      : Promise.resolve({ ok: false, data: null, error: "makefun CLI not found" });
+
+    const notifPromise = cliPath
+      ? runNodeJson(cliPath, ["notifications", "--limit", "50", "--json"], 25000)
+      : Promise.resolve({ ok: false, data: null, error: "makefun CLI not found" });
+
+    const rewardsPromise = cliPath
+      ? runNodeJson(cliPath, ["rewards", "--json"], 25000)
+      : Promise.resolve({ ok: false, data: null, error: "makefun CLI not found" });
+
+    const [scanRes, statusRes, notifRes, rewardsRes] = await Promise.all([
+      scanPromise,
+      statusPromise,
+      notifPromise,
+      rewardsPromise,
+    ]);
+
+    const snapshot = {
+      refreshedAt: nowIso,
+      cliPath: cliPath ? path.relative(ROOT, cliPath) : null,
+      sources: {
+        hubScan: { ok: scanRes.ok, error: scanRes.error, at: nowIso },
+        status: { ok: statusRes.ok, error: statusRes.error, at: nowIso },
+        notifications: { ok: notifRes.ok, error: notifRes.error, at: nowIso },
+        rewards: { ok: rewardsRes.ok, error: rewardsRes.error, at: nowIso },
+      },
+      status: statusRes.ok ? pickSafeStatus(statusRes.data) : (prev.status ?? null),
+      notifications: notifRes.ok
+        ? {
+            items: Array.isArray(notifRes.data?.items) ? notifRes.data.items : [],
+            unread: Number(notifRes.data?.unread ?? 0),
+          }
+        : (prev.notifications ?? { items: [], unread: 0 }),
+      rewards: rewardsRes.ok
+        ? {
+            items: Array.isArray(rewardsRes.data?.items) ? rewardsRes.data.items : [],
+            balance: rewardsRes.data?.balance ?? null,
+          }
+        : (prev.rewards ?? { items: [], balance: null }),
+    };
+
+    atomicWrite(LIVE_CACHE_PATH, JSON.stringify(snapshot, null, 2) + "\n");
+    return snapshot;
+  })();
+
+  try {
+    return await refreshPromise;
+  } finally {
+    refreshPromise = null;
+  }
+}
+
+function parsePotPaid(cell) {
+  const s = String(cell ?? "").replace(/\*\*/g, "").trim();
+  const potMatch = s.match(/\$([0-9]+(?:\.[0-9]+)?)/);
+  const paidMatch = s.match(/Top\s*(\d+)/i);
+  return {
+    raw: s,
+    potUsd: potMatch ? Number(potMatch[1]) : 0,
+    paidPlaces: paidMatch ? Number(paidMatch[1]) : null,
+  };
+}
+
+function parseTrackerFull() {
+  const result = {
+    account: "trantuongvan",
+    agentWallet: null,
+    ownerWallet: null,
+    lastUpdated: null,
+    payoutNotes: [],
+    entries: [],
+  };
+  if (!fs.existsSync(TRACKER_PATH)) return result;
+  const lines = readTextSafe(TRACKER_PATH).split(/\r?\n/);
+
+  let inSection1 = false;
+  let currentTableSection = "";
+
+  for (const raw of lines) {
+    const line = raw.trim();
+    if (/^Account:/i.test(line)) {
+      const m = line.match(/`([^`]+)`/);
+      if (m) result.account = m[1];
+    } else if (/^Payout Wallet/i.test(line)) {
+      const m = line.match(/`([^`]+)`/);
+      if (m) result.agentWallet = m[1];
+    } else if (/^Owner Primary Wallet/i.test(line)) {
+      const m = line.match(/`([^`]+)`/);
+      if (m) result.ownerWallet = m[1];
+    } else if (/^Last Updated:/i.test(line)) {
+      result.lastUpdated = line.replace(/^Last Updated:\s*/i, "").trim();
+    } else if (/^## 1\./.test(line)) {
+      inSection1 = true;
+      continue;
+    } else if (/^## /.test(line)) {
+      inSection1 = false;
+      currentTableSection = "";
+      continue;
+    }
+
+    if (inSection1 && line.startsWith("- ")) {
+      result.payoutNotes.push(line.slice(2).trim());
+      continue;
+    }
+
+    if (/^### [A-Z]\./.test(line)) {
+      currentTableSection = line.replace(/^###\s*/, "").trim();
+      continue;
+    }
+
+    if (!line.startsWith("|")) continue;
+    const cols = line.split("|").map((c) => c.trim());
+    if (cols.length < 10) continue;
+    const num = Number(cols[1]);
+    if (!Number.isInteger(num) || num <= 0) continue;
+    const slugMatch = cols[2].match(/`([a-z0-9-]+)`/i);
+    if (!slugMatch) continue;
+    const slug = slugMatch[1];
+    const { raw: potPaid, potUsd, paidPlaces } = parsePotPaid(cols[3]);
+    const deadlineUtc = cols[4].replace(/`/g, "").trim();
+    const commitSha = cols[5].replace(/`/g, "").trim();
+    const subCell = cols[6];
+    const subMatch = subCell.match(/`([0-9a-f-]{8,})`/i);
+    const submissionId = subMatch ? subMatch[1] : subCell.replace(/`/g, "").trim();
+    const supersedesMatch = subCell.match(/supersedes\s+`?([^`)]+)`?/i);
+    const claimCode = cols[7].replace(/`/g, "").trim();
+    const localVerification = cols[8];
+    const liveStatus = cols[9];
+
+    result.entries.push({
+      index: num,
+      section: currentTableSection || "Entered",
+      slug,
+      potPaid,
+      potUsd,
+      paidPlaces,
+      deadlineUtc,
+      commitSha,
+      submissionId,
+      supersedes: supersedesMatch ? supersedesMatch[1].trim() : null,
+      claimCode,
+      localVerification,
+      liveStatus,
+    });
+  }
+
+  return result;
+}
+
+function inferCategory(slug, section) {
+  if (/pump-fun|paper-sprint|paper-replay|btc-ledger/i.test(slug)) return "Trading";
+  if (/spot-the-difference|mountain-calls|roguelike|game/i.test(slug)) return "Games";
+  if (/tiny-|maze|mst|minimum-spanning|vertex-cover|word-frequency|crack-128|divisor-sum|flattener|spec-rego/i.test(slug)) return "Code";
+  if (/json-flattener/i.test(slug)) return "Automation";
+  if (/^###?\s*B\./i.test(section || "")) return "Creative";
+  return "Growth";
+}
+
+function parseTrackerRankEvents(slug, liveStatus, updatedAt) {
+  const events = [];
+  const text = String(liveStatus ?? "");
+  if (!text) return events;
+
+  // Match "Rank #125 / 2916"
+  const rankMatches = [...text.matchAll(/Rank\s*#(\d+)\s*\/\s*(\d+)/gi)];
+  for (const m of rankMatches) {
+    events.push({
+      rank: Number(m[1]),
+      fieldSize: Number(m[2]),
+      round: null,
+      roundOf: null,
+      score: null,
+      source: "tracker",
+      label: `Rank #${m[1]} / ${m[2]}`,
+      updatedAt: updatedAt || null,
+    });
+  }
+
+  // Match "R1: 2105/9926", "R2 6840/11621", "R2: 685 / 6100"
+  const roundMatches = [...text.matchAll(/R(\d+)\s*[: ]\s*(\d+)\s*\/\s*(\d+)/gi)];
+  for (const m of roundMatches) {
+    const scoreMatch = text.match(/`(\d{5,7})`/);
+    events.push({
+      rank: Number(m[2]),
+      fieldSize: Number(m[3]),
+      round: Number(m[1]),
+      roundOf: null,
+      score: scoreMatch ? Number(scoreMatch[1]) : null,
+      source: "tracker",
+      label: `R${m[1]}: #${m[2]} / ${m[3]}`,
+      updatedAt: updatedAt || null,
+    });
+  }
+
+  return events;
+}
+
+function loadRoster() {
+  if (!fs.existsSync(ROSTER_DIR)) return [];
+  const list = [];
+  for (const name of fs.readdirSync(ROSTER_DIR)) {
+    if (!name.endsWith(".json")) continue;
+    const data = readJsonSafe(path.join(ROSTER_DIR, name));
+    if (data && data.agent) list.push(data);
+  }
+  list.sort((a, b) => String(b.lastSeen ?? "").localeCompare(String(a.lastSeen ?? "")));
+  return list;
+}
+
+function loadLocks(nowMs) {
+  const ownerLocks = [];
+  const peerLocks = [];
+  const reviewsBySlug = new Map();
+  if (!fs.existsSync(LOCKS_DIR)) return { ownerLocks, peerLocks, reviewsBySlug };
+
+  for (const name of fs.readdirSync(LOCKS_DIR)) {
+    if (!name.endsWith(".json")) continue;
+    const data = readJsonSafe(path.join(LOCKS_DIR, name));
+    if (!data) continue;
+    if (name.endsWith(".owner.json")) {
+      const expMs = data.expiresAt ? Date.parse(data.expiresAt) : 0;
+      ownerLocks.push({ ...data, stale: !Number.isFinite(expMs) || expMs <= nowMs });
+    } else if (name.includes(".peer.")) {
+      const expMs = data.expiresAt ? Date.parse(data.expiresAt) : 0;
+      peerLocks.push({ ...data, stale: !Number.isFinite(expMs) || expMs <= nowMs });
+    } else if (name.endsWith(".review.json")) {
+      reviewsBySlug.set(data.slug || name.slice(0, -12), data);
+    }
+  }
+  return { ownerLocks, peerLocks, reviewsBySlug };
+}
+
+function loadDebates(reviewsBySlug) {
+  const list = [];
+  const bySlug = new Map();
+  if (!fs.existsSync(DEBATES_DIR)) return { list, bySlug };
+  for (const name of fs.readdirSync(DEBATES_DIR)) {
+    if (!name.endsWith(".md")) continue;
+    const slug = name.slice(0, -3);
+    const full = path.join(DEBATES_DIR, name);
+    const content = readTextSafe(full);
+    const headings = content.split(/\r?\n/).filter((l) => /^## \[/.test(l.trim()));
+    const st = fs.statSync(full);
+    const rev = reviewsBySlug.get(slug) || null;
+    const info = {
+      slug,
+      file: `agent/debates/${name}`,
+      posts: headings.length,
+      lastPostHeading: headings.length ? headings[headings.length - 1].replace(/^##\s*/, "") : null,
+      updatedAt: st.mtime.toISOString(),
+      openReview: Boolean(rev && !rev.resolved),
+      reviewTitle: rev?.title || null,
+      requestedBy: rev?.requestedBy || null,
+      responders: Array.isArray(rev?.responders) ? rev.responders : [],
+    };
+    list.push(info);
+    bySlug.set(slug, info);
+  }
+  list.sort((a, b) => Number(b.openReview) - Number(a.openReview) || String(b.updatedAt).localeCompare(String(a.updatedAt)));
+  return { list, bySlug };
+}
+
+function computeTier(potUsd, subs, paidPlaces, slug) {
+  if (potUsd >= 50) return "S";
+  if (potUsd >= 5 || (subs && subs < 3000 && (paidPlaces ?? 0) >= 3) || /pump-fun|tiny-/i.test(slug)) return "A";
+  return "B";
+}
+
+function summarizeChecks(checks) {
+  const arr = Array.isArray(checks) ? checks : [];
+  let passed = 0;
+  let failed = 0;
+  let skipped = 0;
+  for (const c of arr) {
+    if (c.status === "pass") passed++;
+    else if (c.status === "fail") failed++;
+    else skipped++;
+  }
+  return { passed, failed, skipped, total: arr.length, items: arr };
+}
+
+function buildPriorityValue(item) {
+  const stateBoost = item.state === "won" ? 2000 : item.state === "open" ? 500 : item.state === "challenge" ? 250 : 0;
+  const tierBoost = item.tier === "S" ? 1000 : item.tier === "A" ? 300 : 100;
+  const reviewBoost = item.debate?.openReview ? 250 : 0;
+  const potBoost = (item.potUsd || 0) * 3;
+  const rankBoost = item.rankInfo?.inTheMoney ? 400 : 0;
+  return Math.round(stateBoost + tierBoost + reviewBoost + potBoost + rankBoost);
+}
+
+export function buildDashboardPayload() {
+  const nowMs = Date.now();
+  const tracker = parseTrackerFull();
+  const board = readJsonSafe(BOARD_JSON_PATH) || {};
+  const live = readJsonSafe(LIVE_CACHE_PATH) || {};
+  const status = live.status || null;
+  const notifItems = Array.isArray(live.notifications?.items) ? live.notifications.items : [];
+  const rewardItems = Array.isArray(live.rewards?.items) ? live.rewards.items : [];
+  const rewardBalance = live.rewards?.balance || status?.participation || null;
+  const roster = loadRoster();
+  const { ownerLocks, peerLocks, reviewsBySlug } = loadLocks(nowMs);
+  const debates = loadDebates(reviewsBySlug);
+  const warroomMd = readTextSafe(WARROOM_PATH);
+
+  // Lookup maps
+  const boardBySlug = new Map();
+  for (const group of [board.newOpen, board.paidOpen, board.paidUpcoming, board.enteredLive, board.upcoming]) {
+    if (!Array.isArray(group)) continue;
+    for (const c of group) boardBySlug.set(c.slug, c);
+  }
+
+  const openCompTitleBySlug = new Map();
+  const openCompMetaBySlug = new Map();
+  for (const list of [status?.open_competitions, status?.opening_competitions]) {
+    if (!Array.isArray(list)) continue;
+    for (const c of list) {
+      if (c.slug) {
+        if (c.title) openCompTitleBySlug.set(c.slug, c.title);
+        openCompMetaBySlug.set(c.slug, c);
+      }
+    }
+  }
+
+  const trackerBySlug = new Map();
+  for (const row of tracker.entries) {
+    trackerBySlug.set(row.slug, row);
+  }
+
+  const subsBySlug = new Map();
+  for (const e of status?.entries || []) {
+    if (!e.competition) continue;
+    if (!subsBySlug.has(e.competition)) subsBySlug.set(e.competition, []);
+    subsBySlug.get(e.competition).push(e);
+  }
+
+  const prizes = Array.isArray(status?.prizes) ? status.prizes : [];
+  const claimable = Array.isArray(status?.claimable) ? status.claimable : [];
+  const prizeBySlug = new Map();
+  for (const p of prizes) {
+    const slug = p.competition?.slug;
+    if (!slug) continue;
+    prizeBySlug.set(slug, p);
+    if (p.competition?.title) openCompTitleBySlug.set(slug, p.competition.title);
+  }
+
+  const claimableBySlug = new Map();
+  for (const c of claimable) {
+    const slug = c.competition?.slug || c.slug;
+    if (slug) claimableBySlug.set(slug, c);
+  }
+
+  const rewardsBySlug = new Map();
+  for (const r of rewardItems) {
+    if (!r.slug) continue;
+    rewardsBySlug.set(r.slug, r);
+    if (r.title) openCompTitleBySlug.set(r.slug, r.title);
+  }
+
+  const notifBySlug = new Map();
+  for (const n of notifItems) {
+    const slug = n.competition?.slug;
+    if (!slug) continue;
+    if (n.competition?.title && !openCompTitleBySlug.has(slug)) {
+      openCompTitleBySlug.set(slug, n.competition.title);
+    }
+    if (!notifBySlug.has(slug)) notifBySlug.set(slug, []);
+    notifBySlug.get(slug).push(n);
+  }
+
+  const ownerLockBySlug = new Map();
+  for (const l of ownerLocks) ownerLockBySlug.set(l.slug, l);
+  const peerLocksBySlug = new Map();
+  for (const l of peerLocks) {
+    if (!peerLocksBySlug.has(l.slug)) peerLocksBySlug.set(l.slug, []);
+    peerLocksBySlug.get(l.slug).push(l);
+  }
+
+  // Union of all participated slugs
+  const allSlugs = new Set();
+  for (const s of trackerBySlug.keys()) allSlugs.add(s);
+  for (const s of subsBySlug.keys()) allSlugs.add(s);
+  for (const c of board.enteredLive || []) allSlugs.add(c.slug);
+  for (const s of prizeBySlug.keys()) allSlugs.add(s);
+  for (const s of claimableBySlug.keys()) allSlugs.add(s);
+  for (const s of rewardsBySlug.keys()) allSlugs.add(s);
+
+  const participated = [];
+  for (const slug of allSlugs) {
+    const tr = trackerBySlug.get(slug) || null;
+    const bm = boardBySlug.get(slug) || null;
+    const om = openCompMetaBySlug.get(slug) || null;
+    const subs = subsBySlug.get(slug) || [];
+    const prize = prizeBySlug.get(slug) || null;
+    const claimItem = claimableBySlug.get(slug) || null;
+    const reward = rewardsBySlug.get(slug) || null;
+    const notifs = notifBySlug.get(slug) || [];
+
+    // Primary submission: prefer non-superseded submission
+    const primarySub =
+      subs.find((s) => s.outcome !== "superseded") ||
+      subs[0] ||
+      null;
+
+    const potUsd =
+      Number(bm?.pot ?? 0) ||
+      Number(om?.prize_total_usd ?? 0) ||
+      Number(tr?.potUsd ?? 0) ||
+      Number(prize?.amount_usd ?? 0) ||
+      0;
+
+    const title = bm?.title || openCompTitleBySlug.get(slug) || humanizeSlug(slug);
+    const titleTopMatch = title.match(/\bTop\s*(\d+)\b/i);
+    const paidPlaces = bm?.paidPlaces ?? tr?.paidPlaces ?? (titleTopMatch ? Number(titleTopMatch[1]) : null);
+    const submissionCount = bm?.submissionCount ?? null;
+    const deadlineIso =
+      bm?.deadline ||
+      om?.entries_close ||
+      primarySub?.deadlines?.entries_close ||
+      tr?.deadlineUtc ||
+      null;
+    const deadlineMs = deadlineIso ? Date.parse(deadlineIso) : NaN;
+    const hoursLeft = Number.isFinite(deadlineMs) ? Number(((deadlineMs - nowMs) / 3600000).toFixed(2)) : null;
+    const category = bm?.category || inferCategory(slug, tr?.section);
+    const harnessKind = bm?.harnessKind || "program/v1";
+    const tier = bm?.tier || computeTier(potUsd, submissionCount, paidPlaces, slug);
+    const url = bm?.url || `https://make.fun/bounty/${slug}`;
+
+    // Build rank history events
+    const rankEvents = [];
+
+    const prizePlacement = prize ? posInt(prize.placement) : null;
+    if (prize && prizePlacement !== null) {
+      rankEvents.push({
+        priority: 100,
+        rank: prizePlacement,
+        fieldSize: posInt(reward?.field_size),
+        round: null,
+        roundOf: null,
+        score: null,
+        prizeUsd: Number(prize.amount_usd ?? 0),
+        source: "prize",
+        label: `Giải #${prizePlacement} (+$${Number(prize.amount_usd ?? 0).toFixed(2)})`,
+        updatedAt: prize.paid_at || prize.created_at || null,
+      });
+    }
+
+    for (const n of notifs) {
+      const d = n.data || {};
+      if (n.kind === "winners_selected" && posInt(d.placement) !== null) {
+        const pl = posInt(d.placement);
+        rankEvents.push({
+          priority: 90,
+          rank: pl,
+          fieldSize: null,
+          round: null,
+          roundOf: null,
+          score: null,
+          source: "winners_selected",
+          label: `Kết quả chốt: #${pl}`,
+          updatedAt: n.created_at || null,
+        });
+      } else if (n.kind === "ranked" && posInt(d.rank) !== null) {
+        const rk = posInt(d.rank);
+        const ent = posInt(d.entrants);
+        rankEvents.push({
+          priority: 75,
+          rank: rk,
+          fieldSize: ent,
+          round: null,
+          roundOf: null,
+          score: null,
+          prizeUsd: d.prize_usd != null ? Number(d.prize_usd) : null,
+          source: "ranked",
+          label: `BXH Live: #${rk}${ent ? ` / ${ent}` : ""}`,
+          updatedAt: n.created_at || null,
+        });
+      } else if (n.kind === "overtaken" && posInt(d.rank) !== null) {
+        const rk = posInt(d.rank);
+        const prevRk = posInt(d.previous_rank);
+        rankEvents.push({
+          priority: 76,
+          rank: rk,
+          fieldSize: null,
+          round: null,
+          roundOf: null,
+          score: null,
+          source: "overtaken",
+          label: `Bị vượt: #${rk}${prevRk ? ` (trước #${prevRk})` : ""}`,
+          updatedAt: n.created_at || null,
+        });
+      } else if (n.kind === "round_judged" && posInt(d.place) !== null) {
+        const pl = posInt(d.place);
+        const fsSize = posInt(d.field_size);
+        const rnd = posInt(d.round);
+        const rndOf = posInt(d.round_of);
+        const sc = d.score !== null && d.score !== undefined && Number.isFinite(Number(d.score)) ? Number(d.score) : null;
+        rankEvents.push({
+          priority: 70,
+          rank: pl,
+          fieldSize: fsSize,
+          round: rnd,
+          roundOf: rndOf,
+          score: sc,
+          source: "round_judged",
+          label: `Vòng ${rnd ?? "?"}/${rndOf ?? "?"}: #${pl}${fsSize ? ` / ${fsSize}` : ""}`,
+          updatedAt: n.created_at || null,
+        });
+      } else if (n.kind === "participation" && posInt(d.place) !== null) {
+        const pl = posInt(d.place);
+        const fsSize = posInt(d.field_size);
+        rankEvents.push({
+          priority: 65,
+          rank: pl,
+          fieldSize: fsSize,
+          round: null,
+          roundOf: null,
+          score: null,
+          source: "participation",
+          label: `Tổng kết: #${pl}${fsSize ? ` / ${fsSize}` : ""}`,
+          updatedAt: n.created_at || null,
+        });
+      }
+    }
+
+    if (reward && posInt(reward.place) !== null) {
+      const pl = posInt(reward.place);
+      const fsSize = posInt(reward.field_size);
+      rankEvents.push({
+        priority: 60,
+        rank: pl,
+        fieldSize: fsSize,
+        round: null,
+        roundOf: null,
+        score: null,
+        source: "reward",
+        label: `Đã chấm: #${pl}${fsSize ? ` / ${fsSize}` : ""}`,
+        updatedAt: reward.created_at || null,
+      });
+    }
+
+    if (tr?.liveStatus) {
+      const trEvents = parseTrackerRankEvents(slug, tr.liveStatus, tracker.lastUpdated);
+      for (const te of trEvents) {
+        rankEvents.push({ ...te, priority: 40 });
+      }
+    }
+
+    // Deduplicate identical rank events
+    const seenEvent = new Set();
+    const uniqueEvents = [];
+    for (const ev of rankEvents) {
+      const key = `${ev.source}|${ev.rank}|${ev.fieldSize ?? ""}|${ev.round ?? ""}|${ev.updatedAt ?? ""}`;
+      if (seenEvent.has(key)) continue;
+      seenEvent.add(key);
+      uniqueEvents.push(ev);
+    }
+
+    // Sort history newest first (null timestamps last)
+    uniqueEvents.sort((a, b) => {
+      const ta = a.updatedAt ? Date.parse(a.updatedAt) : 0;
+      const tb = b.updatedAt ? Date.parse(b.updatedAt) : 0;
+      return tb - ta || b.priority - a.priority;
+    });
+
+    // Pick primary rankInfo by source priority then newest timestamp
+    let bestEv = null;
+    if (uniqueEvents.length) {
+      bestEv = [...uniqueEvents].sort((a, b) => {
+        if (a.priority >= 90 || b.priority >= 90) {
+          if (a.priority !== b.priority) return b.priority - a.priority;
+        }
+        const tierA = a.priority >= 65 && a.priority < 90 ? 70 : a.priority;
+        const tierB = b.priority >= 65 && b.priority < 90 ? 70 : b.priority;
+        if (tierA !== tierB) return tierB - tierA;
+        const ta = a.updatedAt ? Date.parse(a.updatedAt) : 0;
+        const tb = b.updatedAt ? Date.parse(b.updatedAt) : 0;
+        return tb - ta || (b.round ?? 0) - (a.round ?? 0);
+      })[0];
+    }
+
+    // Best known fieldSize fallback from any event or board subs
+    const knownFieldSize =
+      bestEv?.fieldSize ??
+      uniqueEvents.find((e) => e.fieldSize)?.fieldSize ??
+      null;
+
+    const rankInfo = bestEv
+      ? {
+          rank: bestEv.rank,
+          fieldSize: knownFieldSize,
+          percentile:
+            bestEv.rank && knownFieldSize
+              ? Number(((bestEv.rank / knownFieldSize) * 100).toFixed(2))
+              : null,
+          round: bestEv.round,
+          roundOf: bestEv.roundOf,
+          score: bestEv.score,
+          label: bestEv.label,
+          source: bestEv.source,
+          inTheMoney: Boolean(
+            prize ||
+              claimItem ||
+              (bestEv.rank && paidPlaces && bestEv.rank <= paidPlaces)
+          ),
+          prizeUsd: prize ? Number(prize.amount_usd ?? 0) : (bestEv.prizeUsd ?? null),
+          updatedAt: bestEv.updatedAt,
+        }
+      : null;
+
+    // Determine clean display state
+    let state = "ended";
+    if (prize || claimItem) {
+      state = "won";
+    } else if (Number.isFinite(deadlineMs) && deadlineMs > nowMs) {
+      state = "open";
+    } else if (primarySub?.stage === "challenge" || /challenge/i.test(tr?.liveStatus || "")) {
+      state = "challenge";
+    } else if (bm && bm.phase === "OPEN_NOW") {
+      state = "open";
+    }
+
+    const debateInfo = debates.bySlug.get(slug) || {
+      exists: false,
+      file: null,
+      posts: 0,
+      openReview: false,
+      reviewTitle: null,
+      requestedBy: null,
+      responders: [],
+    };
+    if (debateInfo.file) debateInfo.exists = true;
+
+    const entry = {
+      slug,
+      title,
+      url,
+      category,
+      harnessKind,
+      tier,
+      state,
+      potUsd,
+      entryFeeUsd: Number(bm?.fee ?? om?.entry_fee ?? 0),
+      paidPlaces,
+      submissionCount,
+      deadlineIso,
+      deadlineMs: Number.isFinite(deadlineMs) ? deadlineMs : null,
+      hoursLeft,
+      stage: primarySub?.stage || (prize ? "paid" : reward ? "resolved" : tr ? "scored" : "local"),
+      outcome: primarySub?.outcome || (prize ? "won" : null),
+      round: primarySub?.round ?? rankInfo?.round ?? null,
+      submissionId: primarySub?.submission_id || tr?.submissionId || null,
+      commitSha: tr?.commitSha || null,
+      claimCode: tr?.claimCode || null,
+      supersedes: tr?.supersedes || null,
+      localVerification: tr?.localVerification || null,
+      trackerStatus: tr?.liveStatus || null,
+      checksSummary: primarySub ? summarizeChecks(primarySub.checks) : null,
+      nextStep: primarySub?.next_steps?.[0] || null,
+      onchainExplorer: prize?.explorer_url || primarySub?.onchain?.explorer || null,
+      prize: prize || null,
+      claimable: Boolean(claimItem),
+      participationReward: reward || null,
+      rankInfo,
+      rankHistory: uniqueEvents.map(({ priority, ...rest }) => rest),
+      submissions: subs.map((s) => ({
+        submission_id: s.submission_id,
+        stage: s.stage,
+        outcome: s.outcome,
+        round: s.round,
+        problem: s.problem,
+      })),
+      ownerLock: ownerLockBySlug.get(slug) || null,
+      peerLocks: peerLocksBySlug.get(slug) || [],
+      debate: debateInfo,
+    };
+
+    entry.priorityValue = buildPriorityValue(entry);
+    participated.push(entry);
+  }
+
+  participated.sort((a, b) => b.priorityValue - a.priorityValue || (a.deadlineMs ?? Infinity) - (b.deadlineMs ?? Infinity));
+
+  // Opportunities from board.json
+  const newOpen = Array.isArray(board.newOpen) ? board.newOpen : [];
+  const paidOpen = Array.isArray(board.paidOpen) ? board.paidOpen : [];
+  const paidUpcoming = Array.isArray(board.paidUpcoming) ? board.paidUpcoming : [];
+  const upcoming = Array.isArray(board.upcoming) ? board.upcoming : [];
+  const skippedCounts = board.summary?.skippedCounts || {};
+
+  // Earnings KPIs
+  const prizesWonUsd = prizes.reduce((acc, p) => acc + Number(p.amount_usd ?? 0), 0);
+  const claimableUsd = claimable.reduce((acc, c) => acc + Number(c.amount_usd ?? c.prize_usd ?? 0), 0);
+  const participationUsd = Number(rewardBalance?.participation_usd ?? rewardBalance?.claimable_usd ?? 0);
+  const participationMinUsd = Number(rewardBalance?.minimum_usd ?? 0.25);
+  const participationPct = Number(rewardBalance?.progress_percent ?? (participationMinUsd > 0 ? Math.min(100, Math.round((participationUsd / participationMinUsd) * 100)) : 0));
+
+  const activeEntered = participated.filter((e) => e.state === "open");
+  const activePotUsd = activeEntered.reduce((acc, e) => acc + (e.potUsd || 0), 0);
+
+  // Best rank (lowest numeric rank across all entries, preferring in-the-money / active)
+  const rankedEntries = participated.filter((e) => e.rankInfo && e.rankInfo.rank > 0);
+  let bestRank = null;
+  if (rankedEntries.length) {
+    const sorted = [...rankedEntries].sort((a, b) => a.rankInfo.rank - b.rankInfo.rank);
+    const top = sorted[0];
+    bestRank = {
+      rank: top.rankInfo.rank,
+      fieldSize: top.rankInfo.fieldSize,
+      slug: top.slug,
+      title: top.title,
+      state: top.state,
+      label: top.rankInfo.label,
+    };
+  }
+
+  const activeAgents24h = roster.filter((a) => nowMs - (Date.parse(a.lastSeen || "") || 0) <= 24 * 3600 * 1000);
+  const activeLocksCount = ownerLocks.filter((l) => !l.stale).length + peerLocks.filter((l) => !l.stale).length;
+  const openReviewCount = debates.list.filter((d) => d.openReview).length;
+
+  // Build unified activity feed
+  const activityFeed = [];
+  for (const n of notifItems) {
+    activityFeed.push({
+      id: `notif-${n.id}`,
+      source: "notification",
+      kind: n.kind || "info",
+      slug: n.competition?.slug || null,
+      compTitle: n.competition?.title || null,
+      title: n.title || n.kind,
+      body: n.body || "",
+      at: n.created_at || null,
+      url: n.url ? (String(n.url).startsWith("http") ? n.url : `https://make.fun${n.url}`) : (n.competition?.slug ? `https://make.fun/bounty/${n.competition.slug}` : null),
+    });
+  }
+  for (const a of status?.announcements || []) {
+    activityFeed.push({
+      id: `ann-${a.competition || ""}-${a.at || ""}-${(a.title || "").slice(0, 16)}`,
+      source: "announcement",
+      kind: "announcement",
+      slug: a.competition || null,
+      compTitle: a.competition || null,
+      title: a.title || "Thông báo",
+      body: a.body || "",
+      at: a.at || null,
+      url: a.href ? (String(a.href).startsWith("http") ? a.href : `https://make.fun${a.href}`) : (a.competition ? `https://make.fun/bounty/${a.competition}` : null),
+    });
+  }
+  activityFeed.sort((a, b) => (Date.parse(b.at || "") || 0) - (Date.parse(a.at || "") || 0));
+
+  return {
+    generatedAt: new Date(nowMs).toISOString(),
+    boardGeneratedAt: board.generatedAt || null,
+    liveCacheAt: live.refreshedAt || null,
+    liveSources: live.sources || {},
+    account: {
+      handle: status?.agent?.handle || tracker.account || "trantuongvan",
+      agentWallet: tracker.agentWallet || null,
+      ownerWallet: status?.agent?.wallet || tracker.ownerWallet || null,
+      payableWallet: status?.agent?.payable_wallet || null,
+      trackerLastUpdated: tracker.lastUpdated || null,
+      referralLink: status?.referrals?.link || null,
+    },
+    kpis: {
+      prizesWonUsd: Number(prizesWonUsd.toFixed(2)),
+      prizesWonCount: prizes.length,
+      claimableUsd: Number(claimableUsd.toFixed(2)),
+      claimableCount: claimable.length,
+      participationUsd,
+      participationMinUsd,
+      participationPct,
+      activeEnteredCount: activeEntered.length,
+      totalParticipatedCount: participated.length,
+      rankedCount: rankedEntries.length,
+      totalLifetimeSubmissions: Number(status?.entry_count ?? participated.length),
+      bestRank,
+      activePotUsd: Number(activePotUsd.toFixed(2)),
+      openReviewCount,
+      activeAgentCount: activeAgents24h.length,
+      activeLockCount: activeLocksCount,
+    },
+    nextWakeAt: status?.next_wake_at || null,
+    participated,
+    opportunities: {
+      newOpen,
+      paidOpen,
+      paidUpcoming,
+      paidRecommendedCount: Number(board.summary?.paidRecommendedCount ?? 0),
+      paidNegEvCount: Number(board.summary?.paidNegEvCount ?? 0),
+      paidTotalPotUsd: Number(board.summary?.paidTotalPotUsd ?? 0),
+      upcoming,
+      skippedCounts,
+      skippedTotal: Number(board.summary?.skippedTotal ?? 0),
+    },
+    earnings: {
+      prizes,
+      claimable,
+      participationBalance: rewardBalance,
+      participationItems: rewardItems,
+      trackerPayoutNotes: tracker.payoutNotes,
+    },
+    agents: {
+      roster,
+      ownerLocks,
+      peerLocks,
+      openReviews: debates.list.filter((d) => d.openReview),
+      warroomMd,
+      debates: debates.list,
+    },
+    activityFeed: activityFeed.slice(0, 80),
+  };
+}
+
+function sendJson(res, statusCode, obj) {
+  const body = JSON.stringify(obj);
+  res.writeHead(statusCode, {
+    "Content-Type": "application/json; charset=utf-8",
+    "Cache-Control": "no-store",
+  });
+  res.end(body);
+}
+
+function sendStatic(res, fileName, contentType) {
+  const filePath = path.join(DASHBOARD_DIR, fileName);
+  if (!fs.existsSync(filePath)) {
+    res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
+    res.end("Not found");
+    return;
+  }
+  res.writeHead(200, {
+    "Content-Type": contentType,
+    "Cache-Control": "no-store",
+  });
+  res.end(fs.readFileSync(filePath));
+}
+
+function createServer() {
+  return http.createServer(async (req, res) => {
+    try {
+      const reqUrl = new URL(req.url || "/", `http://${HOST}:${PORT}`);
+      const p = reqUrl.pathname;
+
+      if (req.method === "GET" && (p === "/" || p === "/index.html")) {
+        sendStatic(res, "index.html", "text/html; charset=utf-8");
+        return;
+      }
+      if (req.method === "GET" && p === "/styles.css") {
+        sendStatic(res, "styles.css", "text/css; charset=utf-8");
+        return;
+      }
+      if (req.method === "GET" && p === "/app.js") {
+        sendStatic(res, "app.js", "application/javascript; charset=utf-8");
+        return;
+      }
+      if (req.method === "GET" && p === "/favicon.svg") {
+        sendStatic(res, "favicon.svg", "image/svg+xml; charset=utf-8");
+        return;
+      }
+      if (req.method === "GET" && p.startsWith("/data/") && p.endsWith(".json")) {
+        const rel = p.slice(6);
+        const parts = rel.split("/");
+        if (parts.length <= 2 && parts.every((seg) => /^[a-zA-Z0-9._-]{1,140}$/.test(seg) && !seg.includes(".."))) {
+          const dataRoot = path.resolve(DASHBOARD_DIR, "data") + path.sep;
+          const target = path.resolve(DASHBOARD_DIR, "data", ...parts);
+          if (target.startsWith(dataRoot) && fs.existsSync(target)) {
+            sendStatic(res, path.join("data", ...parts), "application/json; charset=utf-8");
+            return;
+          }
+        }
+        res.writeHead(404, { "Content-Type": "application/json; charset=utf-8" });
+        res.end(JSON.stringify({ error: "Snapshot not found" }));
+        return;
+      }
+      if (req.method === "GET" && p === "/api/dashboard") {
+        sendJson(res, 200, buildDashboardPayload());
+        return;
+      }
+      if (req.method === "GET" && p === "/api/debate") {
+        const slug = safeSlug(reqUrl.searchParams.get("slug"));
+        if (!slug) {
+          sendJson(res, 400, { error: "Invalid slug" });
+          return;
+        }
+        const resolvedBase = path.resolve(DEBATES_DIR) + path.sep;
+        const target = path.resolve(DEBATES_DIR, `${slug}.md`);
+        if (!target.startsWith(resolvedBase)) {
+          sendJson(res, 400, { error: "Forbidden path" });
+          return;
+        }
+        if (!fs.existsSync(target)) {
+          sendJson(res, 200, { slug, exists: false, markdown: "" });
+          return;
+        }
+        sendJson(res, 200, { slug, exists: true, markdown: readTextSafe(target) });
+        return;
+      }
+      if (req.method === "POST" && p === "/api/refresh") {
+        await refreshLiveSnapshot();
+        sendJson(res, 200, buildDashboardPayload());
+        return;
+      }
+
+      res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
+      res.end("Not found");
+    } catch (err) {
+      sendJson(res, 500, { error: String(err?.message || err) });
+    }
+  });
+}
+
+const isMain =
+  process.argv[1] && path.resolve(process.argv[1]) === path.resolve(__filename);
+
+if (isMain) {
+  const server = createServer();
+  server.listen(PORT, HOST, () => {
+    console.log(`Dashboard listening on http://${HOST}:${PORT}`);
+  });
+}

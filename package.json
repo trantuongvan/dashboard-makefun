@@ -1,0 +1,14 @@
+{
+  "name": "dashboard-makefun",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "make.fun operations dashboard for local live sync and Vercel static + serverless deployment.",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "export": "node scripts/export-snapshot.mjs"
+  }
+}
