@@ -1,6 +1,16 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { resolveSubmission } from "./local-server.mjs";
+import { resolveSubmission, hasPendingPublicRank } from "./local-server.mjs";
+
+test("do not give a new submission a previous dev rank, including without a final pick",()=>{
+  const old={phase:"dev",submissionId:"v1",rank:95};
+  assert.equal(hasPendingPublicRank(old,"v2",100,50),true);
+  assert.equal(hasPendingPublicRank(old,"v1",100,50),false);
+  assert.equal(hasPendingPublicRank({...old,rank:null},"v1",100,50),true);
+  assert.equal(hasPendingPublicRank({error:"own rows found: 0"},"v2",100,50),true);
+  assert.equal(hasPendingPublicRank(old,"v2",100,101),false);
+  assert.equal(hasPendingPublicRank(undefined,"v2",100,50),false);
+});
 
 const pick = { submission_id: "first", picked_at: "2026-12-16T15:32:04Z" };
 const last = { submission_id: "last", outcome: "superseded", final_pick: pick };

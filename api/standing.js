@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 
 const {participated,account} = JSON.parse(readFileSync(new URL("../public/data/dashboard.json",import.meta.url),"utf8"));
 const published = new Map(participated.filter(x =>
-  x.state==="open" && (x.blindRounds || (x.submissionId && (x.rankInfo?.source==="dev_board" || x.awaitingTiming)))
+  x.state==="open" && (x.blindRounds || (x.submissionId && (x.rankInfo?.source==="dev_board" || x.awaitingTiming || x.pendingPublicRank)))
 ).map(x => [x.slug,x]));
 
 export function readSchedule(board) {

@@ -242,7 +242,7 @@
   };
   function rankSource(x) {
     const r = x.rankInfo;
-    if (!r) return x.awaitingTiming ? "Chờ đo tốc độ" : "Chưa có hạng";
+    if (!r) return x.awaitingTiming ? "Chờ đo tốc độ" : x.pendingPublicRank ? "Chờ hạng mới" : "Chưa có hạng";
     if (x.state === "won") return "Đạt giải";
     if (r.source === "dev_board") return "Thử nghiệm";
     if (r.round) return "Vòng "+r.round+(r.roundOf ? "/"+r.roundOf : "");
@@ -822,6 +822,7 @@
       verified.set(item.submissionId,data);
       item.rankInfo = data;
       item.awaitingTiming = false;
+      item.pendingPublicRank = false;
       target.textContent = "Bảng thử nghiệm · "+fmtIct(data.updatedAt);
       if (!target.isConnected) return;
       $("drawerRank").textContent = "#"+number(data.rank)+" / "+number(data.fieldSize);
@@ -941,7 +942,7 @@
 
     $("drawerBody").innerHTML = parts.join("");
     $("drawerBody").scrollTop = 0;
-    if (state.mode === "vercel" && item && open(item) && (item.blindRounds || item.rankInfo?.source === "dev_board" || item.awaitingTiming)) {
+    if (state.mode === "vercel" && item && open(item) && (item.blindRounds || item.rankInfo?.source === "dev_board" || item.awaitingTiming || item.pendingPublicRank)) {
       updateStanding(item,$("rankStamp"));
     }
     $("drawerClose").focus({preventScroll:true});
@@ -1089,6 +1090,7 @@
             if (recent && open(entry) && Date.parse(recent.updatedAt) > (Date.parse(entry.rankInfo?.updatedAt) || 0)) {
               entry.rankInfo = recent;
               entry.awaitingTiming = false;
+              entry.pendingPublicRank = false;
             }
           }
           renderAll();

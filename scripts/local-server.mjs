@@ -734,6 +734,13 @@ export function resolveSubmission(subs, trackerRow) {
   return { finalPick, primarySub, submissionId, details };
 }
 
+export function hasPendingPublicRank(snapshot, submissionId, deadlineMs, nowMs) {
+  if (!submissionId || !(deadlineMs > nowMs) || !snapshot) return false;
+  if (snapshot.error === "own rows found: 0") return true;
+  return snapshot.phase === "dev" && !!snapshot.submissionId && !snapshot.error &&
+    (snapshot.submissionId !== submissionId || !posInt(snapshot.rank));
+}
+
 export function buildDashboardPayload({ includeStandings = true } = {}) {
   const nowMs = Date.now();
   // Optional read-only dev audit. A new submission must not inherit the previous ID's rank.
@@ -1019,7 +1026,10 @@ export function buildDashboardPayload({ includeStandings = true } = {}) {
     });
 
     // A pre-pick notification belongs in history, not on the current submission.
-    const currentEvents = finalPick
+    const pendingPublicRank = hasPendingPublicRank(snapshot, submissionId, deadlineMs, nowMs);
+    const currentEvents = pendingPublicRank
+      ? uniqueEvents.filter(e => e.priority >= 90)
+      : finalPick
       ? uniqueEvents.filter(e => e.priority >= 90 || Date.parse(e.updatedAt) >= Date.parse(finalPick.picked_at))
       : uniqueEvents;
     let bestEv = null;
@@ -1109,6 +1119,7 @@ export function buildDashboardPayload({ includeStandings = true } = {}) {
       round: primarySub?.round ?? rankInfo?.round ?? null,
       submissionId,
       finalPickedAt: finalPick?.picked_at ?? null,
+      pendingPublicRank,
       awaitingTiming: Boolean(verified && !snapshot.rank && snapshot.reasons?.includes("not_timed")),
       commitSha: details?.commitSha || null,
       claimCode: details?.claimCode || null,
