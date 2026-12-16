@@ -7,14 +7,14 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { buildDashboardPayload } from "../server.mjs";
+import { buildDashboardPayload } from "./local-server.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
 const SCRIPTS_DIR = path.dirname(__filename);
 const DASHBOARD_DIR = path.resolve(SCRIPTS_DIR, "..");
 const ROOT = path.resolve(DASHBOARD_DIR, "..");
 const DEBATES_DIR = path.join(ROOT, "agent", "debates");
-const DATA_DIR = path.join(DASHBOARD_DIR, "data");
+const DATA_DIR = path.join(DASHBOARD_DIR, "public", "data");
 const OUT_DEBATES_DIR = path.join(DATA_DIR, "debates");
 
 const FORBIDDEN_PATTERNS = [

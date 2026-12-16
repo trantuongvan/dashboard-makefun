@@ -5,10 +5,10 @@
   "type": "module",
   "description": "make.fun operations dashboard for local live sync and Vercel static + serverless deployment.",
   "engines": {
-    "node": ">=22"
+    "node": "22.x"
   },
   "scripts": {
-    "start": "node server.mjs",
+    "start": "node scripts/local-server.mjs",
     "export": "node scripts/export-snapshot.mjs"
   }
 }

@@ -13,7 +13,9 @@ import { fileURLToPath } from "node:url";
 const execFileAsync = promisify(execFile);
 
 const __filename = fileURLToPath(import.meta.url);
-const DASHBOARD_DIR = path.dirname(__filename);
+const SCRIPTS_DIR = path.dirname(__filename);
+const DASHBOARD_DIR = path.resolve(SCRIPTS_DIR, "..");
+const PUBLIC_DIR = path.join(DASHBOARD_DIR, "public");
 const ROOT = path.resolve(DASHBOARD_DIR, "..");
 const AGENT_DIR = path.join(ROOT, "agent");
 const TRACKER_PATH = path.join(ROOT, "TRACKER.md");
@@ -25,6 +27,8 @@ const WARROOM_PATH = path.join(AGENT_DIR, "WARROOM.md");
 const COMPETITIONS_DIR = path.join(ROOT, "competitions");
 const HUB_SCRIPT = path.join(AGENT_DIR, "hub.mjs");
 const LIVE_CACHE_PATH = path.join(DASHBOARD_DIR, "live-cache.json");
+const DELEGATION_PATH = path.join(ROOT, "delegation.txt");
+const DELEGATE_HTML_PATH = path.join(DASHBOARD_DIR, "delegate.html");
 
 const HOST = "127.0.0.1";
 const PORT = Number(process.env.DASHBOARD_PORT || 4789);
@@ -99,9 +103,13 @@ function findNewestMakefunCli() {
       const cliPath = path.join(compPath, sub.name, "cli", "makefun.mjs");
       try {
         const st = fs.statSync(cliPath);
-        if (st.isFile() && st.mtimeMs > bestMtime) {
-          bestMtime = st.mtimeMs;
-          best = cliPath;
+        if (st.isFile()) {
+          const dirSt = fs.statSync(compPath);
+          const score = Math.max(st.mtimeMs, st.ctimeMs, dirSt.mtimeMs);
+          if (score > bestMtime) {
+            bestMtime = score;
+            best = cliPath;
+          }
         }
       } catch {}
     }
@@ -1055,6 +1063,131 @@ export function buildDashboardPayload() {
   };
 }
 
+function readJsonBody(req, maxBytes = 16384) {
+  return new Promise((resolve, reject) => {
+    const chunks = [];
+    let size = 0;
+    req.on("data", (chunk) => {
+      size += chunk.length;
+      if (size > maxBytes) {
+        reject(new Error("Request body too large"));
+        req.destroy();
+        return;
+      }
+      chunks.push(chunk);
+    });
+    req.on("end", () => {
+      try {
+        const raw = Buffer.concat(chunks).toString("utf8").trim();
+        resolve(raw ? JSON.parse(raw) : {});
+      } catch {
+        reject(new Error("Invalid JSON body"));
+      }
+    });
+    req.on("error", reject);
+  });
+}
+
+function extractJsonFromText(raw) {
+  const text = String(raw ?? "").trim();
+  if (!text) return null;
+  try {
+    return JSON.parse(text);
+  } catch {
+    const start = text.indexOf("{");
+    if (start >= 0) {
+      const end = text.lastIndexOf("}");
+      if (end > start) {
+        try {
+          return JSON.parse(text.slice(start, end + 1));
+        } catch {}
+      }
+    }
+    return null;
+  }
+}
+
+function parseDelegationInfo(msg) {
+  const text = String(msg ?? "").trim();
+  if (!text) return null;
+  const pick = (label) => {
+    const re = new RegExp(`(?:^|;\\s*)${label}:\\s*([^;]+)`, "i");
+    const m = text.match(re);
+    return m ? m[1].trim() : null;
+  };
+  return {
+    domain: pick("Domain"),
+    payout: pick("Payout"),
+    agent: pick("Agent"),
+    competitions: pick("Competitions"),
+    nonce: pick("Nonce"),
+    issuedAt: pick("Issued At"),
+    expirationTime: pick("Expiration Time"),
+  };
+}
+
+async function runMakefunRegisterDelegation(signature, stepUp) {
+  const cliPath = findNewestMakefunCli();
+  if (!cliPath) {
+    return { ok: false, status: "error", code: 1, error: "Không tìm thấy makefun CLI trên máy." };
+  }
+  if (!fs.existsSync(DELEGATION_PATH)) {
+    return { ok: false, status: "error", code: 1, error: "Không tìm thấy file E:\\makeFun\\delegation.txt." };
+  }
+  const sig = String(signature ?? "").trim();
+  const isBase58Sig = /^[1-9A-HJ-NP-Za-km-z]{64,128}$/.test(sig);
+  const isBase64Env = /^[A-Za-z0-9+/=]{80,512}$/.test(sig);
+  if (!isBase58Sig && !isBase64Env) {
+    return { ok: false, status: "error", code: 1, error: "Định dạng chữ ký không hợp lệ (cần Base58 64-byte Ed25519 hoặc Base64 off-chain envelope)." };
+  }
+  const step = stepUp ? String(stepUp).trim() : "";
+  if (step && !/^[a-zA-Z0-9_-]{4,128}\.[1-9A-HJ-NP-Za-km-z]{64,128}$/.test(step)) {
+    return { ok: false, status: "error", code: 1, error: "Định dạng mã step-up không hợp lệ (cần <id>.<signature>)." };
+  }
+
+  const args = [
+    cliPath,
+    "delegate",
+    "register",
+    "--message",
+    `@${DELEGATION_PATH}`,
+    "--signature",
+    sig,
+    ...(step ? ["--step-up", step] : []),
+    "--json",
+  ];
+
+  try {
+    const { stdout } = await execFileAsync(process.execPath, args, {
+      cwd: ROOT,
+      timeout: 25000,
+      maxBuffer: 4 * 1024 * 1024,
+      windowsHide: true,
+    });
+    return {
+      ok: true,
+      status: "registered",
+      result: extractJsonFromText(stdout),
+      raw: String(stdout ?? "").slice(0, 2000),
+    };
+  } catch (err) {
+    const parsedOut = extractJsonFromText(err?.stdout);
+    if (parsedOut && parsedOut.step_up_pending) {
+      return {
+        ok: false,
+        status: "step_up_pending",
+        stepUpPending: parsedOut.step_up_pending,
+      };
+    }
+    return {
+      ok: false,
+      status: "error",
+      code: err?.code ?? 1,
+      error: String(err?.stderr || err?.stdout || err?.message || err).slice(0, 1200),
+    };
+  }
+}
+
 function sendJson(res, statusCode, obj) {
   const body = JSON.stringify(obj);
   res.writeHead(statusCode, {
@@ -1065,7 +1198,7 @@ function sendJson(res, statusCode, obj) {
 }
 
 function sendStatic(res, fileName, contentType) {
-  const filePath = path.join(DASHBOARD_DIR, fileName);
+  const filePath = path.join(PUBLIC_DIR, fileName);
   if (!fs.existsSync(filePath)) {
     res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
     res.end("Not found");
@@ -1092,20 +1225,50 @@ function createServer() {
         sendStatic(res, "styles.css", "text/css; charset=utf-8");
         return;
       }
-      if (req.method === "GET" && p === "/app.js") {
-        sendStatic(res, "app.js", "application/javascript; charset=utf-8");
+      if (req.method === "GET" && (p === "/dashboard.js" || p === "/app.js")) {
+        sendStatic(res, "dashboard.js", "application/javascript; charset=utf-8");
         return;
       }
       if (req.method === "GET" && p === "/favicon.svg") {
         sendStatic(res, "favicon.svg", "image/svg+xml; charset=utf-8");
         return;
       }
+      if (req.method === "GET" && (p === "/delegate" || p === "/delegate.html")) {
+        if (!fs.existsSync(DELEGATE_HTML_PATH)) {
+          res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
+          res.end("Not found");
+          return;
+        }
+        res.writeHead(200, {
+          "Content-Type": "text/html; charset=utf-8",
+          "Cache-Control": "no-store",
+        });
+        res.end(fs.readFileSync(DELEGATE_HTML_PATH));
+        return;
+      }
+      if (req.method === "GET" && p === "/api/delegation") {
+        const exists = fs.existsSync(DELEGATION_PATH);
+        const message = exists ? readTextSafe(DELEGATION_PATH).trim() : "";
+        sendJson(res, 200, {
+          exists,
+          file: DELEGATION_PATH,
+          message,
+          parsed: parseDelegationInfo(message),
+        });
+        return;
+      }
+      if (req.method === "POST" && p === "/api/delegation/register") {
+        const body = await readJsonBody(req);
+        const result = await runMakefunRegisterDelegation(body?.signature, body?.stepUp);
+        sendJson(res, 200, result);
+        return;
+      }
       if (req.method === "GET" && p.startsWith("/data/") && p.endsWith(".json")) {
         const rel = p.slice(6);
         const parts = rel.split("/");
         if (parts.length <= 2 && parts.every((seg) => /^[a-zA-Z0-9._-]{1,140}$/.test(seg) && !seg.includes(".."))) {
-          const dataRoot = path.resolve(DASHBOARD_DIR, "data") + path.sep;
-          const target = path.resolve(DASHBOARD_DIR, "data", ...parts);
+          const dataRoot = path.resolve(PUBLIC_DIR, "data") + path.sep;
+          const target = path.resolve(PUBLIC_DIR, "data", ...parts);
           if (target.startsWith(dataRoot) && fs.existsSync(target)) {
             sendStatic(res, path.join("data", ...parts), "application/json; charset=utf-8");
             return;
@@ -1152,12 +1315,17 @@ function createServer() {
   });
 }
 
-const isMain =
-  process.argv[1] && path.resolve(process.argv[1]) === path.resolve(__filename);
-
-if (isMain) {
+export function startLocalServer() {
   const server = createServer();
   server.listen(PORT, HOST, () => {
     console.log(`Dashboard listening on http://${HOST}:${PORT}`);
   });
+  return server;
+}
+
+const isMain =
+  process.argv[1] && path.resolve(process.argv[1]) === path.resolve(__filename);
+
+if (isMain) {
+  startLocalServer();
 }

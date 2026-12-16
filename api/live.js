@@ -7,6 +7,13 @@
  */
 const API_BASE = "https://make.fun/api/competitions";
 
+function sendJson(res, statusCode, payload) {
+  res.statusCode = statusCode;
+  res.setHeader("Content-Type", "application/json; charset=utf-8");
+  res.setHeader("Cache-Control", "no-store, max-age=0");
+  res.end(JSON.stringify(payload));
+}
+
 function classifyCompetition(c, nowMs) {
   const slug = String(c.slug ?? "");
   const feeRaw = Number(c.entryFeeUsd ?? 0);
@@ -164,17 +171,18 @@ function classifyCompetition(c, nowMs) {
   };
 }
 
-async function fetchAllOpenCompetitions() {
+async function fetchAllOpenCompetitions(startMs) {
   const items = [];
   let cursor = null;
-  for (let page = 0; page < 5; page++) {
+  for (let page = 0; page < 4; page++) {
+    if (Date.now() - startMs > 6500) break;
     const url = new URL(API_BASE);
     url.searchParams.set("status", "open");
-    url.searchParams.set("limit", "200");
+    url.searchParams.set("limit", "100");
     if (cursor) url.searchParams.set("cursor", cursor);
     const res = await fetch(url.toString(), {
       headers: { Accept: "application/json" },
-      signal: AbortSignal.timeout(9000),
+      signal: AbortSignal.timeout(5500),
     });
     if (!res.ok) throw new Error(`competitions HTTP ${res.status}`);
     const body = await res.json();
@@ -189,132 +197,138 @@ async function fetchAllOpenCompetitions() {
 async function fetchOptionalJson(url, headers = {}) {
   const res = await fetch(url, {
     headers: { Accept: "application/json", ...headers },
-    signal: AbortSignal.timeout(8000),
+    signal: AbortSignal.timeout(5500),
   });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   return res.json();
 }
 
 export default async function handler(req, res) {
-  if (req.method !== "GET") {
-    res.setHeader("Allow", "GET");
-    res.status(405).json({ error: "Method not allowed" });
-    return;
-  }
+  try {
+    if (req.method !== "GET") {
+      res.setHeader("Allow", "GET");
+      sendJson(res, 405, { error: "Method not allowed" });
+      return;
+    }
 
-  const nowMs = Date.now();
-  const refreshedAt = new Date(nowMs).toISOString();
-  const errors = {};
-  let competitions = null;
-  let specRego = null;
-  let authenticated = false;
-  let accountData = null;
+    const startMs = Date.now();
+    const refreshedAt = new Date(startMs).toISOString();
+    const errors = {};
+    let competitions = null;
+    let specRego = null;
+    let authenticated = false;
+    let accountData = null;
 
-  const jobs = [
-    fetchAllOpenCompetitions()
-      .then((rows) => {
-        const classified = rows.map((r) => classifyCompetition(r, nowMs));
-        const bySlug = {};
-        const skippedCounts = {};
-        const freeOpen = [];
-        const freeUpcoming = [];
-        const paidOpen = [];
-        const paidUpcoming = [];
-        let paidRecommendedCount = 0;
-        let paidNegEvCount = 0;
-        let paidTotalPotUsd = 0;
+    const jobs = [
+      fetchAllOpenCompetitions(startMs)
+        .then((rows) => {
+          const classified = rows.map((r) => classifyCompetition(r, startMs));
+          const bySlug = {};
+          const skippedCounts = {};
+          const freeOpen = [];
+          const freeUpcoming = [];
+          const paidOpen = [];
+          const paidUpcoming = [];
+          let paidRecommendedCount = 0;
+          let paidNegEvCount = 0;
+          let paidTotalPotUsd = 0;
 
-        for (const c of classified) {
-          bySlug[c.slug] = {
-            pot: c.pot,
-            paidPlaces: c.paidPlaces,
-            submissionCount: c.submissionCount,
-            deadline: c.deadline,
-            hoursLeft: c.hoursLeft,
-            phase: c.phase,
-            tier: c.tier,
-            fee: c.fee,
+          for (const c of classified) {
+            bySlug[c.slug] = {
+              pot: c.pot,
+              paidPlaces: c.paidPlaces,
+              submissionCount: c.submissionCount,
+              deadline: c.deadline,
+              hoursLeft: c.hoursLeft,
+              phase: c.phase,
+              tier: c.tier,
+              fee: c.fee,
+            };
+            if (!c.eligible) {
+              skippedCounts[c.skipGroup] = (skippedCounts[c.skipGroup] || 0) + 1;
+              continue;
+            }
+            if (c.isPaid) {
+              paidTotalPotUsd += c.pot || 0;
+              if (c.paidVerdict === "SKIP_NEG_EV") paidNegEvCount++;
+              else if (c.paidVerdict && c.paidVerdict !== "WATCH") paidRecommendedCount++;
+              if (c.phase === "UPCOMING") paidUpcoming.push(c);
+              else paidOpen.push(c);
+            } else {
+              if (c.phase === "UPCOMING") freeUpcoming.push(c);
+              else freeOpen.push(c);
+            }
+          }
+
+          competitions = {
+            bySlug,
+            freeOpen,
+            freeUpcoming,
+            paidOpen,
+            paidUpcoming,
+            paidRecommendedCount,
+            paidNegEvCount,
+            paidTotalPotUsd: Number(paidTotalPotUsd.toFixed(2)),
+            skippedCounts,
+            totalFetched: rows.length,
           };
-          if (!c.eligible) {
-            skippedCounts[c.skipGroup] = (skippedCounts[c.skipGroup] || 0) + 1;
-            continue;
-          }
-          if (c.isPaid) {
-            paidTotalPotUsd += c.pot || 0;
-            if (c.paidVerdict === "SKIP_NEG_EV") paidNegEvCount++;
-            else if (c.paidVerdict && c.paidVerdict !== "WATCH") paidRecommendedCount++;
-            if (c.phase === "UPCOMING") paidUpcoming.push(c);
-            else paidOpen.push(c);
-          } else {
-            if (c.phase === "UPCOMING") freeUpcoming.push(c);
-            else freeOpen.push(c);
-          }
-        }
+        })
+        .catch((err) => {
+          errors.competitions = String(err?.message || err);
+        }),
+      fetchOptionalJson("https://make.fun/api/desk/campaigns/spec-rego")
+        .then((data) => {
+          const w = data?.campaign?.waves || data?.waves || data || {};
+          specRego = {
+            landedLeaves: w.landed_leaves ?? w.landedLeaves ?? null,
+            openLeaves: w.open_leaves ?? w.openLeaves ?? null,
+          };
+        })
+        .catch((err) => {
+          errors.specRego = String(err?.message || err);
+        }),
+    ];
 
-        competitions = {
-          bySlug,
-          freeOpen,
-          freeUpcoming,
-          paidOpen,
-          paidUpcoming,
-          paidRecommendedCount,
-          paidNegEvCount,
-          paidTotalPotUsd: Number(paidTotalPotUsd.toFixed(2)),
-          skippedCounts,
-          totalFetched: rows.length,
-        };
-      })
-      .catch((err) => {
-        errors.competitions = String(err?.message || err);
-      }),
-    fetchOptionalJson("https://make.fun/api/desk/campaigns/spec-rego")
-      .then((data) => {
-        const w = data?.campaign?.waves || data?.waves || data || {};
-        specRego = {
-          landedLeaves: w.landed_leaves ?? w.landedLeaves ?? null,
-          openLeaves: w.open_leaves ?? w.openLeaves ?? null,
-        };
-      })
-      .catch((err) => {
-        errors.specRego = String(err?.message || err);
-      }),
-  ];
+    const apiKey = process.env.MAKEFUN_API_KEY;
+    if (apiKey && typeof apiKey === "string" && apiKey.trim().length > 8) {
+      const authHeaders = { "x-api-key": apiKey.trim() };
+      jobs.push(
+        Promise.allSettled([
+          fetchOptionalJson("https://make.fun/api/agents/me", authHeaders),
+          fetchOptionalJson("https://make.fun/api/me/participation-rewards", authHeaders),
+          fetchOptionalJson("https://make.fun/api/notifications?limit=50", authHeaders),
+        ]).then(([meRes, rewRes, notRes]) => {
+          if (meRes.status === "fulfilled" || rewRes.status === "fulfilled" || notRes.status === "fulfilled") {
+            authenticated = true;
+          }
+          accountData = {
+            handle: meRes.status === "fulfilled" ? meRes.value?.handle ?? null : null,
+            rewards: rewRes.status === "fulfilled" ? rewRes.value : null,
+            notifications: notRes.status === "fulfilled" ? notRes.value : null,
+          };
+          if (meRes.status === "rejected") errors.me = String(meRes.reason?.message || meRes.reason);
+          if (rewRes.status === "rejected") errors.rewards = String(rewRes.reason?.message || rewRes.reason);
+          if (notRes.status === "rejected") errors.notifications = String(notRes.reason?.message || notRes.reason);
+        })
+      );
+    }
 
-  const apiKey = process.env.MAKEFUN_API_KEY;
-  if (apiKey && typeof apiKey === "string" && apiKey.trim().length > 8) {
-    const authHeaders = { "x-api-key": apiKey.trim() };
-    jobs.push(
-      Promise.allSettled([
-        fetchOptionalJson("https://make.fun/api/agents/me", authHeaders),
-        fetchOptionalJson("https://make.fun/api/me/participation-rewards", authHeaders),
-        fetchOptionalJson("https://make.fun/api/notifications?limit=50", authHeaders),
-      ]).then(([meRes, rewRes, notRes]) => {
-        if (meRes.status === "fulfilled" || rewRes.status === "fulfilled" || notRes.status === "fulfilled") {
-          authenticated = true;
-        }
-        accountData = {
-          handle: meRes.status === "fulfilled" ? meRes.value?.handle ?? null : null,
-          rewards: rewRes.status === "fulfilled" ? rewRes.value : null,
-          notifications: notRes.status === "fulfilled" ? notRes.value : null,
-        };
-        if (meRes.status === "rejected") errors.me = String(meRes.reason?.message || meRes.reason);
-        if (rewRes.status === "rejected") errors.rewards = String(rewRes.reason?.message || rewRes.reason);
-        if (notRes.status === "rejected") errors.notifications = String(notRes.reason?.message || notRes.reason);
-      })
-    );
+    await Promise.all(jobs);
+
+    sendJson(res, 200, {
+      ok: Boolean(competitions),
+      mode: "vercel-live",
+      authenticated,
+      refreshedAt,
+      competitions,
+      specRego,
+      accountData,
+      errors,
+    });
+  } catch (err) {
+    sendJson(res, 500, {
+      ok: false,
+      error: String(err?.message || err),
+    });
   }
-
-  await Promise.all(jobs);
-
-  res.setHeader("Cache-Control", "no-store, max-age=0");
-  res.status(200).json({
-    ok: Boolean(competitions),
-    mode: "vercel-live",
-    authenticated,
-    refreshedAt,
-    competitions,
-    specRego,
-    accountData,
-    errors,
-  });
 }
