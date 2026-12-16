@@ -771,6 +771,14 @@
 
   function renderAll() {
     if (!state.data) return;
+    // A running local server may predate pendingPublicRank. A notification with
+    // no matching ID cannot establish a rank for an entry still being checked.
+    for (const entry of state.data.participated) {
+      if (open(entry) && entry.stage === "checked" && entry.rankInfo?.source === "ranked") {
+        entry.rankInfo = null;
+        entry.pendingPublicRank = true;
+      }
+    }
     renderHeaderAndKpis(state.data);
     populateCategoryOptions(state.data.participated);
     renderParticipated();
