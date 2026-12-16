@@ -5,6 +5,7 @@ node_modules/
 !.env.example
 live-cache.json
 server.mjs
+delegate.html
 *.tmp.*
 *.log
 .DS_Store
