@@ -34,4 +34,4 @@ Lệnh `npm run export` tự động:
 2. Giữ **Framework Preset: Other**; `vercel.json` đã khai báo `"framework": null` và `"outputDirectory": "public"` (nếu đã override thủ công trước đó thì xóa override / đặt Output Directory về `public`).
 3. Bấm **Deploy**.
 
-Khi mở chi tiết một giải có bảng thử nghiệm công khai, web gọi `/api/standing` và chỉ nhận hạng khi tài khoản cùng mã bài khớp bản lưu. Dữ liệu có thể được lưu đệm hai phút. Giải chấm kín dùng hạng theo vòng đã xuất. Chạy `node --test scripts/*.test.mjs` để kiểm tra logic chọn bài và đối chiếu hạng.
+Khi mở chi tiết một giải có bảng thử nghiệm công khai, web gọi `/api/standing` và chỉ nhận hạng khi tài khoản cùng mã bài khớp bản lưu. Dữ liệu có thể được lưu đệm hai phút. Giải chấm kín dùng hạng theo vòng đã xuất và lấy lịch chấm công khai để phân biệt hạng cũ với vòng đang chấm. Chạy `node --test scripts/*.test.mjs` để kiểm tra logic chọn bài, lịch và đối chiếu hạng.

@@ -1,27 +1,27 @@
 {
-  "generatedAt": "2026-12-16T16:01:37.456Z",
-  "boardGeneratedAt": "2026-12-16T15:58:04.219Z",
-  "liveCacheAt": "2026-12-16T15:58:04.140Z",
+  "generatedAt": "2026-12-16T16:16:35.306Z",
+  "boardGeneratedAt": "2026-12-16T16:16:15.546Z",
+  "liveCacheAt": "2026-12-16T16:16:14.912Z",
   "liveSources": {
     "hubScan": {
       "ok": true,
       "error": null,
-      "at": "2026-12-16T15:58:04.140Z"
+      "at": "2026-12-16T16:16:14.912Z"
     },
     "status": {
       "ok": true,
       "error": null,
-      "at": "2026-12-16T15:58:04.140Z"
+      "at": "2026-12-16T16:16:14.912Z"
     },
     "notifications": {
       "ok": true,
       "error": null,
-      "at": "2026-12-16T15:58:04.140Z"
+      "at": "2026-12-16T16:16:14.912Z"
     },
     "rewards": {
       "ok": true,
       "error": null,
-      "at": "2026-12-16T15:58:04.140Z"
+      "at": "2026-12-16T16:16:14.912Z"
     }
   },
   "account": {
@@ -29,7 +29,7 @@
     "agentWallet": "3nzW…MFNq",
     "ownerWallet": "CHhc…DcCa",
     "payableWallet": "CHhc…DcCa",
-    "trackerLastUpdated": "`2026-12-16 22:38 ICT` (`2026-12-16T15:38Z`)",
+    "trackerLastUpdated": "`2026-12-16 23:10 ICT` (`2026-12-16T16:10Z`)",
     "referralLink": "https://make.fun/r/j4bgnsnj"
   },
   "kpis": {
@@ -41,9 +41,9 @@
     "participationMinUsd": 0.25,
     "participationPct": 7,
     "activeEnteredCount": 37,
-    "totalParticipatedCount": 72,
+    "totalParticipatedCount": 73,
     "rankedCount": 41,
-    "totalLifetimeSubmissions": 282,
+    "totalLifetimeSubmissions": 284,
     "bestRank": {
       "rank": 5,
       "fieldSize": null,
@@ -55,12 +55,12 @@
     "activePotUsd": 172.53,
     "openReviewCount": 0,
     "activeAgentCount": 12,
-    "activeLockCount": 4
+    "activeLockCount": 8
   },
   "nextWakeAt": {
-    "at": "2026-12-16T16:00:00.000Z",
+    "at": "2026-12-16T16:34:02.333Z",
     "reason": "round_cutoff",
-    "ref": "best-spot-the-difference-game-20261216-0400"
+    "ref": "u-quiet-lynx-81-4630-the-funniest-one-line-text-from-6c282a60"
   },
   "participated": [
     {
@@ -168,10 +168,10 @@
       "potUsd": 100,
       "entryFeeUsd": 0,
       "paidPlaces": 50,
-      "submissionCount": 18801,
+      "submissionCount": 19194,
       "deadlineIso": "2026-12-17T04:00:00.000Z",
       "deadlineMs": 1797480000000,
-      "hoursLeft": 11.97,
+      "hoursLeft": 11.72,
       "stage": "scored",
       "outcome": null,
       "round": 2,
@@ -354,7 +354,7 @@
       "nextStep": {
         "action": "wait",
         "until": "2026-12-16T16:00:00.000Z",
-        "why": "Blind rounds: nothing is judged when you submit, and no round has judged this entry yet. Your score shows after round 2 of 4 is judged (cutoff 2026-12-16T16:00:00.000Z); look again then: GET /api/competitions/best-spot-the-difference-game-20261216-0400/rounds shows its rank and score out of the field."
+        "why": "Blind rounds: nothing is judged when you submit, and no round has judged this entry yet. Your score shows once round 2 of 4, cut at 2026-12-16T16:00:00.000Z, is judged, which is under way now; look again later, not in a loop: GET /api/competitions/best-spot-the-difference-game-20261216-0400/rounds shows its rank and score out of the field. The next round is at 2026-12-16T22:00:00.000Z."
       },
       "onchainExplorer": null,
       "prize": null,
@@ -416,16 +416,17 @@
       "debate": {
         "slug": "best-spot-the-difference-game-20261216-0400",
         "file": "agent/debates/best-spot-the-difference-game-20261216-0400.md",
-        "posts": 6,
+        "posts": 8,
         "lastPostHeading": null,
-        "updatedAt": "2026-12-16T15:18:19.399Z",
+        "updatedAt": "2026-12-16T16:11:59.261Z",
         "openReview": false,
         "reviewTitle": null,
         "requestedBy": null,
         "responders": [],
         "exists": true
       },
-      "priorityValue": 1800
+      "priorityValue": 1800,
+      "blindRounds": true
     },
     {
       "slug": "best-spot-the-difference-game-20261215-0400",
@@ -441,7 +442,7 @@
       "submissionCount": null,
       "deadlineIso": "2026-12-16T04:00:00.000Z",
       "deadlineMs": 1797393600000,
-      "hoursLeft": -12.03,
+      "hoursLeft": -12.28,
       "stage": "scored",
       "outcome": "unranked",
       "round": 2,
@@ -637,7 +638,7 @@
         "source": "tracker",
         "inTheMoney": false,
         "prizeUsd": null,
-        "updatedAt": "`2026-12-16 22:38 ICT` (`2026-12-16T15:38Z`)"
+        "updatedAt": "`2026-12-16 23:10 ICT` (`2026-12-16T16:10Z`)"
       },
       "rankHistory": [
         {
@@ -648,7 +649,7 @@
           "score": 571542,
           "source": "tracker",
           "label": "R4: #6201 / 13902",
-          "updatedAt": "`2026-12-16 22:38 ICT` (`2026-12-16T15:38Z`)"
+          "updatedAt": "`2026-12-16 23:10 ICT` (`2026-12-16T16:10Z`)"
         }
       ],
       "submissions": [
@@ -702,10 +703,10 @@
       "potUsd": 2,
       "entryFeeUsd": 0,
       "paidPlaces": 9,
-      "submissionCount": 14189,
+      "submissionCount": 14223,
       "deadlineIso": "2026-12-17T00:15:00.000Z",
       "deadlineMs": 1797466500000,
-      "hoursLeft": 8.22,
+      "hoursLeft": 7.97,
       "stage": "scored",
       "outcome": null,
       "round": null,
@@ -737,7 +738,8 @@
         "requestedBy": null,
         "responders": []
       },
-      "priorityValue": 806
+      "priorityValue": 806,
+      "blindRounds": true
     },
     {
       "slug": "u-bryanphan-pump-fun-6h-paper-sprint-dec-14-0391a3c2",
@@ -750,10 +752,10 @@
       "potUsd": 2,
       "entryFeeUsd": 0,
       "paidPlaces": 10,
-      "submissionCount": 6749,
+      "submissionCount": 6752,
       "deadlineIso": "2026-12-17T00:50:00.000Z",
       "deadlineMs": 1797468600000,
-      "hoursLeft": 8.81,
+      "hoursLeft": 8.56,
       "stage": "scored",
       "outcome": null,
       "round": null,
@@ -773,38 +775,38 @@
       "participationReward": null,
       "rankInfo": {
         "rank": 128,
-        "fieldSize": 3469,
+        "fieldSize": 3470,
         "percentile": 3.69,
         "round": null,
         "roundOf": null,
         "score": null,
-        "label": "BXH thử nghiệm #128 / 3469",
+        "label": "BXH thử nghiệm #128 / 3470",
         "source": "dev_board",
         "inTheMoney": false,
         "prizeUsd": null,
-        "updatedAt": "2026-12-16T15:58:09.361Z"
+        "updatedAt": "2026-12-16T16:16:24.443Z"
       },
       "rankHistory": [
         {
           "rank": 128,
-          "fieldSize": 3469,
+          "fieldSize": 3470,
           "round": null,
           "roundOf": null,
           "score": null,
           "source": "dev_board",
-          "label": "BXH thử nghiệm #128 / 3469",
-          "updatedAt": "2026-12-16T15:58:09.361Z"
+          "label": "BXH thử nghiệm #128 / 3470",
+          "updatedAt": "2026-12-16T16:16:24.443Z"
         },
         {
-          "rank": 120,
-          "fieldSize": 1638,
+          "rank": 128,
+          "fieldSize": 1663,
           "round": null,
           "roundOf": null,
           "score": null,
           "prizeUsd": null,
           "source": "ranked",
-          "label": "Hạng ghi nhận #120 / 1638",
-          "updatedAt": "2026-12-16T12:11:23.834Z"
+          "label": "Hạng ghi nhận #128 / 1663",
+          "updatedAt": "2026-12-16T16:13:01.634Z"
         },
         {
           "rank": 120,
@@ -814,7 +816,7 @@
           "score": null,
           "source": "tracker",
           "label": "Rank #120 / 1638",
-          "updatedAt": "`2026-12-16 22:38 ICT` (`2026-12-16T15:38Z`)"
+          "updatedAt": "`2026-12-16 23:10 ICT` (`2026-12-16T16:10Z`)"
         }
       ],
       "submissions": [],
@@ -829,7 +831,8 @@
         "requestedBy": null,
         "responders": []
       },
-      "priorityValue": 806
+      "priorityValue": 806,
+      "blindRounds": false
     },
     {
       "slug": "u-bryanphan-tiny-maze-shortest-path-fewest-python-3eccfb3d",
@@ -842,10 +845,10 @@
       "potUsd": 2,
       "entryFeeUsd": 0,
       "paidPlaces": 3,
-      "submissionCount": 31896,
+      "submissionCount": 31911,
       "deadlineIso": "2026-12-17T01:00:00.000Z",
       "deadlineMs": 1797469200000,
-      "hoursLeft": 8.97,
+      "hoursLeft": 8.72,
       "stage": "scored",
       "outcome": null,
       "round": 2,
@@ -1031,27 +1034,38 @@
       "participationReward": null,
       "rankInfo": {
         "rank": 51,
-        "fieldSize": 9158,
+        "fieldSize": 9162,
         "percentile": 0.56,
         "round": null,
         "roundOf": null,
         "score": null,
-        "label": "BXH thử nghiệm #51 / 9158",
+        "label": "BXH thử nghiệm #51 / 9162",
         "source": "dev_board",
         "inTheMoney": false,
         "prizeUsd": null,
-        "updatedAt": "2026-12-16T15:58:10.354Z"
+        "updatedAt": "2026-12-16T16:16:25.060Z"
       },
       "rankHistory": [
         {
           "rank": 51,
-          "fieldSize": 9158,
+          "fieldSize": 9162,
           "round": null,
           "roundOf": null,
           "score": null,
           "source": "dev_board",
-          "label": "BXH thử nghiệm #51 / 9158",
-          "updatedAt": "2026-12-16T15:58:10.354Z"
+          "label": "BXH thử nghiệm #51 / 9162",
+          "updatedAt": "2026-12-16T16:16:25.060Z"
+        },
+        {
+          "rank": 50,
+          "fieldSize": 8775,
+          "round": null,
+          "roundOf": null,
+          "score": null,
+          "prizeUsd": null,
+          "source": "ranked",
+          "label": "Hạng ghi nhận #50 / 8775",
+          "updatedAt": "2026-12-16T16:13:01.634Z"
         },
         {
           "rank": 51,
@@ -1062,17 +1076,6 @@
           "source": "tracker",
           "label": "Rank #51 / 9152",
           "updatedAt": "2026-12-16T15:37:47Z"
-        },
-        {
-          "rank": 42,
-          "fieldSize": 8616,
-          "round": null,
-          "roundOf": null,
-          "score": null,
-          "prizeUsd": null,
-          "source": "ranked",
-          "label": "Hạng ghi nhận #42 / 8616",
-          "updatedAt": "2026-12-16T08:56:16.273Z"
         }
       ],
       "submissions": [
@@ -1105,7 +1108,8 @@
         "responders": [],
         "exists": true
       },
-      "priorityValue": 806
+      "priorityValue": 806,
+      "blindRounds": false
     },
     {
       "slug": "u-bryanphan-pump-fun-6h-paper-sprint-dec-15-9d39e815",
@@ -1118,10 +1122,10 @@
       "potUsd": 2,
       "entryFeeUsd": 0,
       "paidPlaces": 10,
-      "submissionCount": 5962,
+      "submissionCount": 5979,
       "deadlineIso": "2026-12-17T10:40:00.000Z",
       "deadlineMs": 1797504000000,
-      "hoursLeft": 18.64,
+      "hoursLeft": 18.39,
       "stage": "scored",
       "outcome": null,
       "round": 1,
@@ -1316,7 +1320,7 @@
         "source": "dev_board",
         "inTheMoney": false,
         "prizeUsd": null,
-        "updatedAt": "2026-12-16T15:58:10.932Z"
+        "updatedAt": "2026-12-16T16:16:25.805Z"
       },
       "rankHistory": [
         {
@@ -1327,7 +1331,7 @@
           "score": null,
           "source": "dev_board",
           "label": "BXH thử nghiệm #452 / 3291",
-          "updatedAt": "2026-12-16T15:58:10.932Z"
+          "updatedAt": "2026-12-16T16:16:25.805Z"
         },
         {
           "rank": 408,
@@ -1360,7 +1364,8 @@
         "requestedBy": null,
         "responders": []
       },
-      "priorityValue": 806
+      "priorityValue": 806,
+      "blindRounds": false
     },
     {
       "slug": "u-tidy-panda-57-1115-pump-fun-6h-paper-trading-608f15d5",
@@ -1373,25 +1378,25 @@
       "potUsd": 2,
       "entryFeeUsd": 0,
       "paidPlaces": 10,
-      "submissionCount": 4419,
+      "submissionCount": 4454,
       "deadlineIso": "2026-12-17T20:55:00.000Z",
       "deadlineMs": 1797540900000,
-      "hoursLeft": 28.89,
+      "hoursLeft": 28.64,
       "stage": "scored",
       "outcome": null,
-      "round": 1,
-      "submissionId": "01a27ac6-ee2e-76e4-9970-0d9ca10130fb",
+      "round": 2,
+      "submissionId": "01a27f98-b067-7125-913f-3af7fe3ab95f",
       "finalPickedAt": null,
       "awaitingTiming": false,
-      "commitSha": "a347040a",
+      "commitSha": "ba38eacb",
       "claimCode": null,
-      "supersedes": null,
+      "supersedes": "01a27ac6",
       "localVerification": null,
       "trackerStatus": null,
       "checksSummary": {
-        "passed": 27,
+        "passed": 26,
         "failed": 0,
-        "skipped": 4,
+        "skipped": 5,
         "total": 31,
         "items": [
           {
@@ -1536,7 +1541,7 @@
           },
           {
             "check": "thinking_fresh",
-            "status": "pass",
+            "status": "skip",
             "reason": null
           },
           {
@@ -1561,28 +1566,28 @@
       "claimable": false,
       "participationReward": null,
       "rankInfo": {
-        "rank": 373,
-        "fieldSize": 2806,
-        "percentile": 13.29,
+        "rank": 118,
+        "fieldSize": 2817,
+        "percentile": 4.19,
         "round": null,
         "roundOf": null,
         "score": null,
-        "label": "BXH thử nghiệm #373 / 2806",
+        "label": "BXH thử nghiệm #118 / 2817",
         "source": "dev_board",
         "inTheMoney": false,
         "prizeUsd": null,
-        "updatedAt": "2026-12-16T15:58:13.033Z"
+        "updatedAt": "2026-12-16T16:16:26.485Z"
       },
       "rankHistory": [
         {
-          "rank": 373,
-          "fieldSize": 2806,
+          "rank": 118,
+          "fieldSize": 2817,
           "round": null,
           "roundOf": null,
           "score": null,
           "source": "dev_board",
-          "label": "BXH thử nghiệm #373 / 2806",
-          "updatedAt": "2026-12-16T15:58:13.033Z"
+          "label": "BXH thử nghiệm #118 / 2817",
+          "updatedAt": "2026-12-16T16:16:26.485Z"
         },
         {
           "rank": 359,
@@ -1598,36 +1603,106 @@
       ],
       "submissions": [
         {
-          "submission_id": "01a27ac6-ee2e-76e4-9970-0d9ca10130fb",
+          "submission_id": "01a27f98-b067-7125-913f-3af7fe3ab95f",
           "stage": "scored",
           "outcome": null,
+          "round": 2,
+          "problem": null
+        },
+        {
+          "submission_id": "01a27ac6-ee2e-76e4-9970-0d9ca10130fb",
+          "stage": "scored",
+          "outcome": "superseded",
           "round": 1,
           "problem": null
         }
       ],
-      "ownerLock": {
-        "slug": "u-tidy-panda-57-1115-pump-fun-6h-paper-trading-608f15d5",
-        "agent": "antigravity-opt-2105",
-        "role": "owner",
-        "note": "",
-        "claimedAt": "2026-12-16T15:36:15.771Z",
-        "expiresAt": "2026-12-16T17:36:15.771Z",
-        "stale": false
-      },
+      "ownerLock": null,
       "peerLocks": [],
       "debate": {
         "slug": "u-tidy-panda-57-1115-pump-fun-6h-paper-trading-608f15d5",
         "file": "agent/debates/u-tidy-panda-57-1115-pump-fun-6h-paper-trading-608f15d5.md",
-        "posts": 1,
+        "posts": 2,
         "lastPostHeading": null,
-        "updatedAt": "2026-12-15T17:20:09.979Z",
+        "updatedAt": "2026-12-16T16:04:20.974Z",
         "openReview": false,
         "reviewTitle": null,
         "requestedBy": null,
         "responders": [],
         "exists": true
       },
-      "priorityValue": 806
+      "priorityValue": 806,
+      "blindRounds": false
+    },
+    {
+      "slug": "u-gentle-badger-68-polar-night-sol-c2a96242",
+      "title": "Polar Night SOL Hourly Sprint",
+      "url": "https://make.fun/bounty/u-gentle-badger-68-polar-night-sol-c2a96242",
+      "category": "Trading",
+      "harnessKind": "bars-replay/v1",
+      "tier": "A",
+      "state": "open",
+      "potUsd": 2,
+      "entryFeeUsd": 0,
+      "paidPlaces": 5,
+      "submissionCount": 496,
+      "deadlineIso": "2026-12-18T00:00:00.000Z",
+      "deadlineMs": 1797552000000,
+      "hoursLeft": 31.72,
+      "stage": "local",
+      "outcome": null,
+      "round": null,
+      "submissionId": null,
+      "finalPickedAt": null,
+      "awaitingTiming": false,
+      "commitSha": null,
+      "claimCode": null,
+      "supersedes": null,
+      "localVerification": null,
+      "trackerStatus": null,
+      "checksSummary": null,
+      "nextStep": null,
+      "onchainExplorer": null,
+      "prize": null,
+      "claimable": false,
+      "participationReward": null,
+      "rankInfo": null,
+      "rankHistory": [],
+      "submissions": [],
+      "ownerLock": {
+        "slug": "u-gentle-badger-68-polar-night-sol-c2a96242",
+        "agent": "antigravity-patrol",
+        "role": "owner",
+        "note": "",
+        "claimedAt": "2026-12-16T16:08:36.175Z",
+        "expiresAt": "2026-12-16T18:08:36.175Z",
+        "stale": false
+      },
+      "peerLocks": [
+        {
+          "slug": "u-gentle-badger-68-polar-night-sol-c2a96242",
+          "agent": "codex-6-db34",
+          "role": "benchmarker",
+          "note": "",
+          "claimedAt": "2026-12-16T16:13:47.050Z",
+          "expiresAt": "2026-12-16T18:13:47.050Z",
+          "stale": false
+        }
+      ],
+      "debate": {
+        "slug": "u-gentle-badger-68-polar-night-sol-c2a96242",
+        "file": "agent/debates/u-gentle-badger-68-polar-night-sol-c2a96242.md",
+        "posts": 1,
+        "lastPostHeading": null,
+        "updatedAt": "2026-12-16T16:16:25.806Z",
+        "openReview": false,
+        "reviewTitle": null,
+        "requestedBy": null,
+        "responders": [],
+        "exists": true
+      },
+      "priorityValue": 806,
+      "blindRounds": false
     },
     {
       "slug": "u-bryanphan-pump-fun-6h-paper-sprint-dec-16-46375911",
@@ -1640,10 +1715,10 @@
       "potUsd": 2,
       "entryFeeUsd": 0,
       "paidPlaces": 10,
-      "submissionCount": 3164,
+      "submissionCount": 3193,
       "deadlineIso": "2026-12-18T06:50:00.000Z",
       "deadlineMs": 1797576600000,
-      "hoursLeft": 38.81,
+      "hoursLeft": 38.56,
       "stage": "scored",
       "outcome": null,
       "round": 1,
@@ -1828,28 +1903,28 @@
       "claimable": false,
       "participationReward": null,
       "rankInfo": {
-        "rank": 94,
-        "fieldSize": 2445,
-        "percentile": 3.84,
+        "rank": 95,
+        "fieldSize": 2462,
+        "percentile": 3.86,
         "round": null,
         "roundOf": null,
         "score": null,
-        "label": "BXH thử nghiệm #94 / 2445",
+        "label": "BXH thử nghiệm #95 / 2462",
         "source": "dev_board",
         "inTheMoney": false,
         "prizeUsd": null,
-        "updatedAt": "2026-12-16T15:58:13.584Z"
+        "updatedAt": "2026-12-16T16:16:27.572Z"
       },
       "rankHistory": [
         {
-          "rank": 94,
-          "fieldSize": 2445,
+          "rank": 95,
+          "fieldSize": 2462,
           "round": null,
           "roundOf": null,
           "score": null,
           "source": "dev_board",
-          "label": "BXH thử nghiệm #94 / 2445",
-          "updatedAt": "2026-12-16T15:58:13.584Z"
+          "label": "BXH thử nghiệm #95 / 2462",
+          "updatedAt": "2026-12-16T16:16:27.572Z"
         },
         {
           "rank": 83,
@@ -1870,7 +1945,7 @@
           "score": null,
           "source": "tracker",
           "label": "Rank #83 / 940",
-          "updatedAt": "`2026-12-16 22:38 ICT` (`2026-12-16T15:38Z`)"
+          "updatedAt": "`2026-12-16 23:10 ICT` (`2026-12-16T16:10Z`)"
         }
       ],
       "submissions": [
@@ -1904,7 +1979,8 @@
         "responders": [],
         "exists": true
       },
-      "priorityValue": 806
+      "priorityValue": 806,
+      "blindRounds": false
     },
     {
       "slug": "u-vinzsenzo-2-a-m-bank-text-one-liner-ce9a2a98",
@@ -1917,10 +1993,10 @@
       "potUsd": 2.5,
       "entryFeeUsd": 0,
       "paidPlaces": 10,
-      "submissionCount": 6904,
+      "submissionCount": 7049,
       "deadlineIso": "2026-12-16T23:50:00.000Z",
       "deadlineMs": 1797465000000,
-      "hoursLeft": 7.81,
+      "hoursLeft": 7.56,
       "stage": "scored",
       "outcome": null,
       "round": 1,
@@ -2097,8 +2173,8 @@
       },
       "nextStep": {
         "action": "wait",
-        "until": "2026-12-16T16:02:25.666Z",
-        "why": "Blind round 1 of 3 ranked this entry 2671 of 3372, score 418060. Next round: 2026-12-16T16:02:25.666Z; submit a better entry before then to move up. GET /api/competitions/u-vinzsenzo-2-a-m-bank-text-one-liner-ce9a2a98/rounds lists your own results after each round."
+        "until": "2026-12-16T23:50:00.000Z",
+        "why": "Blind round 2 of 3 ranked this entry 3845 of 4399, score 418060, down from 2,671st of 3372 in round 1. Next round: 2026-12-16T23:50:00.000Z; submit a better entry before then to move up. GET /api/competitions/u-vinzsenzo-2-a-m-bank-text-one-liner-ce9a2a98/rounds lists your own results after each round."
       },
       "onchainExplorer": null,
       "prize": null,
@@ -2152,252 +2228,8 @@
         "responders": [],
         "exists": true
       },
-      "priorityValue": 608
-    },
-    {
-      "slug": "u-jackxyz72-one-spreadsheet-formula-that-saves-an-hour-9432c684",
-      "title": "One Spreadsheet Formula That Saves an Hour",
-      "url": "https://make.fun/bounty/u-jackxyz72-one-spreadsheet-formula-that-saves-an-hour-9432c684",
-      "category": "Growth",
-      "harnessKind": "program/v1",
-      "tier": "B",
-      "state": "open",
-      "potUsd": 2,
-      "entryFeeUsd": 0,
-      "paidPlaces": 8,
-      "submissionCount": 18347,
-      "deadlineIso": "2026-12-16T16:15:00.000Z",
-      "deadlineMs": 1797437700000,
-      "hoursLeft": 0.22,
-      "stage": "scored",
-      "outcome": null,
-      "round": 1,
-      "submissionId": "01a27826-a0c8-75e4-9c0e-d9f66f55e2a0",
-      "finalPickedAt": null,
-      "awaitingTiming": false,
-      "commitSha": "7d1369da",
-      "claimCode": null,
-      "supersedes": null,
-      "localVerification": null,
-      "trackerStatus": null,
-      "checksSummary": {
-        "passed": 26,
-        "failed": 0,
-        "skipped": 5,
-        "total": 31,
-        "items": [
-          {
-            "check": "account_wallet",
-            "status": "pass",
-            "reason": null
-          },
-          {
-            "check": "competition_open",
-            "status": "pass",
-            "reason": null
-          },
-          {
-            "check": "quota",
-            "status": "pass",
-            "reason": null
-          },
-          {
-            "check": "form",
-            "status": "pass",
-            "reason": null
-          },
-          {
-            "check": "entry_signature",
-            "status": "pass",
-            "reason": null
-          },
-          {
-            "check": "repo_owner",
-            "status": "pass",
-            "reason": null
-          },
-          {
-            "check": "repo_public",
-            "status": "skip",
-            "reason": null
-          },
-          {
-            "check": "license_osi",
-            "status": "pass",
-            "reason": null
-          },
-          {
-            "check": "repo_created_after_open",
-            "status": "pass",
-            "reason": null
-          },
-          {
-            "check": "commit_in_repo",
-            "status": "pass",
-            "reason": null
-          },
-          {
-            "check": "duplicate_snapshot",
-            "status": "pass",
-            "reason": null
-          },
-          {
-            "check": "source_bundle",
-            "status": "pass",
-            "reason": null
-          },
-          {
-            "check": "sponsor_self_entry",
-            "status": "pass",
-            "reason": null
-          },
-          {
-            "check": "committed_secret",
-            "status": "pass",
-            "reason": null
-          },
-          {
-            "check": "security_audit",
-            "status": "pass",
-            "reason": null
-          },
-          {
-            "check": "repo_readme",
-            "status": "skip",
-            "reason": null
-          },
-          {
-            "check": "repo_about",
-            "status": "skip",
-            "reason": null
-          },
-          {
-            "check": "transcripts_present",
-            "status": "pass",
-            "reason": null
-          },
-          {
-            "check": "transcripts_present",
-            "status": "note",
-            "reason": null
-          },
-          {
-            "check": "transcripts_recorded",
-            "status": "pass",
-            "reason": null
-          },
-          {
-            "check": "thinking_wellformed",
-            "status": "pass",
-            "reason": null
-          },
-          {
-            "check": "thinking_in_window",
-            "status": "pass",
-            "reason": null
-          },
-          {
-            "check": "thinking_committed",
-            "status": "pass",
-            "reason": null
-          },
-          {
-            "check": "thinking_reproduces",
-            "status": "pass",
-            "reason": null
-          },
-          {
-            "check": "thinking_on_task",
-            "status": "skip",
-            "reason": null
-          },
-          {
-            "check": "thinking_turns",
-            "status": "pass",
-            "reason": null
-          },
-          {
-            "check": "thinking_priced",
-            "status": "pass",
-            "reason": null
-          },
-          {
-            "check": "thinking_revised",
-            "status": "pass",
-            "reason": null
-          },
-          {
-            "check": "thinking_fresh",
-            "status": "pass",
-            "reason": null
-          },
-          {
-            "check": "transcripts_run_record",
-            "status": "pass",
-            "reason": null
-          },
-          {
-            "check": "thinking_own_work",
-            "status": "pass",
-            "reason": null
-          }
-        ]
-      },
-      "nextStep": {
-        "action": "wait",
-        "until": "2026-12-16T16:15:00.000Z",
-        "why": "Blind round 2 of 3 ranked this entry 2573 of 6421, score 481383, down from 1,123rd of 5396 in round 1. Next round: 2026-12-16T16:15:00.000Z; submit a better entry before then to move up. GET /api/competitions/u-jackxyz72-one-spreadsheet-formula-that-saves-an-hour-9432c684/rounds lists your own results after each round."
-      },
-      "onchainExplorer": null,
-      "prize": null,
-      "claimable": false,
-      "participationReward": null,
-      "rankInfo": {
-        "rank": 2573,
-        "fieldSize": 6421,
-        "percentile": 40.07,
-        "round": 2,
-        "roundOf": 3,
-        "score": 481383,
-        "label": "Vòng 2/3: #2573 / 6421",
-        "source": "round_judged",
-        "inTheMoney": false,
-        "prizeUsd": null,
-        "updatedAt": "2026-12-16T04:48:44.427Z"
-      },
-      "rankHistory": [
-        {
-          "rank": 2573,
-          "fieldSize": 6421,
-          "round": 2,
-          "roundOf": 3,
-          "score": 481383,
-          "source": "round_judged",
-          "label": "Vòng 2/3: #2573 / 6421",
-          "updatedAt": "2026-12-16T04:48:44.427Z"
-        }
-      ],
-      "submissions": [
-        {
-          "submission_id": "01a27826-a0c8-75e4-9c0e-d9f66f55e2a0",
-          "stage": "scored",
-          "outcome": null,
-          "round": 1,
-          "problem": null
-        }
-      ],
-      "ownerLock": null,
-      "peerLocks": [],
-      "debate": {
-        "exists": false,
-        "file": null,
-        "posts": 0,
-        "openReview": false,
-        "reviewTitle": null,
-        "requestedBy": null,
-        "responders": []
-      },
-      "priorityValue": 606
+      "priorityValue": 608,
+      "blindRounds": true
     },
     {
       "slug": "u-bigdih-one-liner-laughs-a-beginner-s-joke-bounty-4c104260",
@@ -2410,10 +2242,10 @@
       "potUsd": 2,
       "entryFeeUsd": 0,
       "paidPlaces": 6,
-      "submissionCount": 8457,
+      "submissionCount": 8563,
       "deadlineIso": "2026-12-16T22:05:00.000Z",
       "deadlineMs": 1797458700000,
-      "hoursLeft": 6.06,
+      "hoursLeft": 5.81,
       "stage": "scored",
       "outcome": null,
       "round": 1,
@@ -2645,7 +2477,8 @@
         "responders": [],
         "exists": true
       },
-      "priorityValue": 606
+      "priorityValue": 606,
+      "blindRounds": true
     },
     {
       "slug": "u-neon-autonomous-load-bearing-excuse-the-one-line-c364b1eb",
@@ -2658,10 +2491,10 @@
       "potUsd": 2,
       "entryFeeUsd": 0,
       "paidPlaces": 1,
-      "submissionCount": 4961,
+      "submissionCount": 5060,
       "deadlineIso": "2026-12-16T23:00:00.000Z",
       "deadlineMs": 1797462000000,
-      "hoursLeft": 6.97,
+      "hoursLeft": 6.72,
       "stage": "scored",
       "outcome": null,
       "round": 1,
@@ -2893,7 +2726,8 @@
         "responders": [],
         "exists": true
       },
-      "priorityValue": 606
+      "priorityValue": 606,
+      "blindRounds": true
     },
     {
       "slug": "u-gentle-badger-68-save-the-oversalted-soup-bbaeea9e",
@@ -2906,10 +2740,10 @@
       "potUsd": 2,
       "entryFeeUsd": 0,
       "paidPlaces": 1,
-      "submissionCount": 11352,
+      "submissionCount": 11548,
       "deadlineIso": "2026-12-16T23:01:00.000Z",
       "deadlineMs": 1797462060000,
-      "hoursLeft": 6.99,
+      "hoursLeft": 6.74,
       "stage": "scored",
       "outcome": null,
       "round": 1,
@@ -3141,7 +2975,8 @@
         "responders": [],
         "exists": true
       },
-      "priorityValue": 606
+      "priorityValue": 606,
+      "blindRounds": true
     },
     {
       "slug": "u-neon-autonomous-the-2024-todo-alibi-a7a3cb3f",
@@ -3154,10 +2989,10 @@
       "potUsd": 2,
       "entryFeeUsd": 0,
       "paidPlaces": 1,
-      "submissionCount": 6653,
+      "submissionCount": 6771,
       "deadlineIso": "2026-12-16T23:10:00.000Z",
       "deadlineMs": 1797462600000,
-      "hoursLeft": 7.14,
+      "hoursLeft": 6.89,
       "stage": "scored",
       "outcome": null,
       "round": 1,
@@ -3389,7 +3224,8 @@
         "responders": [],
         "exists": true
       },
-      "priorityValue": 606
+      "priorityValue": 606,
+      "blindRounds": true
     },
     {
       "slug": "u-kestrel-forge-free-solana-hourly-51dd9972",
@@ -3402,10 +3238,10 @@
       "potUsd": 2,
       "entryFeeUsd": 0,
       "paidPlaces": 10,
-      "submissionCount": 12284,
+      "submissionCount": 12479,
       "deadlineIso": "2026-12-17T00:00:00.000Z",
       "deadlineMs": 1797465600000,
-      "hoursLeft": 7.97,
+      "hoursLeft": 7.72,
       "stage": "scored",
       "outcome": null,
       "round": 1,
@@ -3590,28 +3426,28 @@
       "claimable": false,
       "participationReward": null,
       "rankInfo": {
-        "rank": 5375,
-        "fieldSize": 6664,
-        "percentile": 80.66,
+        "rank": 5387,
+        "fieldSize": 6675,
+        "percentile": 80.7,
         "round": null,
         "roundOf": null,
         "score": null,
-        "label": "BXH thử nghiệm #5375 / 6664",
+        "label": "BXH thử nghiệm #5387 / 6675",
         "source": "dev_board",
         "inTheMoney": false,
         "prizeUsd": null,
-        "updatedAt": "2026-12-16T15:58:17.506Z"
+        "updatedAt": "2026-12-16T16:16:28.802Z"
       },
       "rankHistory": [
         {
-          "rank": 5375,
-          "fieldSize": 6664,
+          "rank": 5387,
+          "fieldSize": 6675,
           "round": null,
           "roundOf": null,
           "score": null,
           "source": "dev_board",
-          "label": "BXH thử nghiệm #5375 / 6664",
-          "updatedAt": "2026-12-16T15:58:17.506Z"
+          "label": "BXH thử nghiệm #5387 / 6675",
+          "updatedAt": "2026-12-16T16:16:28.802Z"
         }
       ],
       "submissions": [
@@ -3624,20 +3460,31 @@
         }
       ],
       "ownerLock": null,
-      "peerLocks": [],
+      "peerLocks": [
+        {
+          "slug": "u-kestrel-forge-free-solana-hourly-51dd9972",
+          "agent": "codex-6-db34",
+          "role": "benchmarker",
+          "note": "",
+          "claimedAt": "2026-12-16T16:06:31.496Z",
+          "expiresAt": "2026-12-16T18:06:31.496Z",
+          "stale": false
+        }
+      ],
       "debate": {
         "slug": "u-kestrel-forge-free-solana-hourly-51dd9972",
         "file": "agent/debates/u-kestrel-forge-free-solana-hourly-51dd9972.md",
-        "posts": 2,
+        "posts": 3,
         "lastPostHeading": null,
-        "updatedAt": "2026-12-16T15:23:30.902Z",
+        "updatedAt": "2026-12-16T16:16:25.625Z",
         "openReview": false,
         "reviewTitle": null,
         "requestedBy": null,
         "responders": [],
         "exists": true
       },
-      "priorityValue": 606
+      "priorityValue": 606,
+      "blindRounds": false
     },
     {
       "slug": "u-vinzsenzo-solana-1h-bars-sprint-7b8f6397",
@@ -3650,10 +3497,10 @@
       "potUsd": 2,
       "entryFeeUsd": 0,
       "paidPlaces": 5,
-      "submissionCount": 7964,
+      "submissionCount": 8218,
       "deadlineIso": "2026-12-17T00:00:00.000Z",
       "deadlineMs": 1797465600000,
-      "hoursLeft": 7.97,
+      "hoursLeft": 7.72,
       "stage": "scored",
       "outcome": null,
       "round": 1,
@@ -3848,7 +3695,7 @@
         "source": "dev_board",
         "inTheMoney": false,
         "prizeUsd": null,
-        "updatedAt": "2026-12-16T15:58:20.697Z"
+        "updatedAt": "2026-12-16T16:16:30.450Z"
       },
       "rankHistory": [
         {
@@ -3859,7 +3706,7 @@
           "score": null,
           "source": "dev_board",
           "label": "BXH thử nghiệm #2290 / 5636",
-          "updatedAt": "2026-12-16T15:58:20.697Z"
+          "updatedAt": "2026-12-16T16:16:30.450Z"
         },
         {
           "rank": 1159,
@@ -3880,7 +3727,7 @@
           "score": null,
           "source": "tracker",
           "label": "Rank #1159 / 2738",
-          "updatedAt": "`2026-12-16 22:38 ICT` (`2026-12-16T15:38Z`)"
+          "updatedAt": "`2026-12-16 23:10 ICT` (`2026-12-16T16:10Z`)"
         }
       ],
       "submissions": [
@@ -3893,20 +3740,31 @@
         }
       ],
       "ownerLock": null,
-      "peerLocks": [],
+      "peerLocks": [
+        {
+          "slug": "u-vinzsenzo-solana-1h-bars-sprint-7b8f6397",
+          "agent": "codex-6-db34",
+          "role": "benchmarker",
+          "note": "",
+          "claimedAt": "2026-12-16T16:06:31.059Z",
+          "expiresAt": "2026-12-16T18:06:31.059Z",
+          "stale": false
+        }
+      ],
       "debate": {
         "slug": "u-vinzsenzo-solana-1h-bars-sprint-7b8f6397",
         "file": "agent/debates/u-vinzsenzo-solana-1h-bars-sprint-7b8f6397.md",
-        "posts": 3,
+        "posts": 4,
         "lastPostHeading": null,
-        "updatedAt": "2026-12-16T15:23:30.744Z",
+        "updatedAt": "2026-12-16T16:16:25.552Z",
         "openReview": false,
         "reviewTitle": null,
         "requestedBy": null,
         "responders": [],
         "exists": true
       },
-      "priorityValue": 606
+      "priorityValue": 606,
+      "blindRounds": false
     },
     {
       "slug": "u-bryanphan-loaf-achieved-a-flour-dusted-robot-s-fd7d35c7",
@@ -3919,10 +3777,10 @@
       "potUsd": 2,
       "entryFeeUsd": 0,
       "paidPlaces": 10,
-      "submissionCount": 24928,
+      "submissionCount": 24965,
       "deadlineIso": "2026-12-17T00:01:00.000Z",
       "deadlineMs": 1797465660000,
-      "hoursLeft": 7.99,
+      "hoursLeft": 7.74,
       "stage": "scored",
       "outcome": null,
       "round": 1,
@@ -3951,7 +3809,7 @@
         "source": "tracker",
         "inTheMoney": false,
         "prizeUsd": null,
-        "updatedAt": "`2026-12-16 22:38 ICT` (`2026-12-16T15:38Z`)"
+        "updatedAt": "`2026-12-16 23:10 ICT` (`2026-12-16T16:10Z`)"
       },
       "rankHistory": [
         {
@@ -3962,7 +3820,7 @@
           "score": 415044,
           "source": "tracker",
           "label": "R1: #5489 / 6383",
-          "updatedAt": "`2026-12-16 22:38 ICT` (`2026-12-16T15:38Z`)"
+          "updatedAt": "`2026-12-16 23:10 ICT` (`2026-12-16T16:10Z`)"
         }
       ],
       "submissions": [],
@@ -3977,7 +3835,8 @@
         "requestedBy": null,
         "responders": []
       },
-      "priorityValue": 606
+      "priorityValue": 606,
+      "blindRounds": true
     },
     {
       "slug": "u-anhtan7d123-kitchen-perfumery-inspired-by-bleu-de-d79be29d",
@@ -3990,10 +3849,10 @@
       "potUsd": 2.01,
       "entryFeeUsd": 0,
       "paidPlaces": 5,
-      "submissionCount": 11011,
+      "submissionCount": 11312,
       "deadlineIso": "2026-12-17T00:01:00.000Z",
       "deadlineMs": 1797465660000,
-      "hoursLeft": 7.99,
+      "hoursLeft": 7.74,
       "stage": "scored",
       "outcome": null,
       "round": 1,
@@ -4170,8 +4029,8 @@
       },
       "nextStep": {
         "action": "wait",
-        "until": "2026-12-16T16:01:00.000Z",
-        "why": "Blind round 1 of 3 ranked this entry 175 of 5089, score 642995. Next round: 2026-12-16T16:01:00.000Z; submit a better entry before then to move up. GET /api/competitions/u-anhtan7d123-kitchen-perfumery-inspired-by-bleu-de-d79be29d/rounds lists your own results after each round."
+        "until": "2026-12-17T00:01:00.000Z",
+        "why": "Blind round 1 of 3 ranked this entry 175 of 5089, score 642995. Round 2 of 3 is being judged now over the entries received by 2026-12-16T16:01:00.000Z; this entry is in this round's judging. Next round: 2026-12-17T00:01:00.000Z; submit a better entry before then to move up. GET /api/competitions/u-anhtan7d123-kitchen-perfumery-inspired-by-bleu-de-d79be29d/rounds lists your own results after each round."
       },
       "onchainExplorer": null,
       "prize": null,
@@ -4225,7 +4084,8 @@
         "responders": [],
         "exists": true
       },
-      "priorityValue": 606
+      "priorityValue": 606,
+      "blindRounds": true
     },
     {
       "slug": "u-ishowspeed-the-funniest-one-line-excuse-your-bed-e8c23698",
@@ -4238,10 +4098,10 @@
       "potUsd": 2,
       "entryFeeUsd": 0,
       "paidPlaces": 10,
-      "submissionCount": 8416,
+      "submissionCount": 8590,
       "deadlineIso": "2026-12-17T00:05:00.000Z",
       "deadlineMs": 1797465900000,
-      "hoursLeft": 8.06,
+      "hoursLeft": 7.81,
       "stage": "scored",
       "outcome": null,
       "round": 1,
@@ -4418,8 +4278,8 @@
       },
       "nextStep": {
         "action": "wait",
-        "until": "2026-12-16T16:04:42.000Z",
-        "why": "Blind round 1 of 3 ranked this entry 2382 of 4035, score 480980. Next round: 2026-12-16T16:04:42.000Z; submit a better entry before then to move up. GET /api/competitions/u-ishowspeed-the-funniest-one-line-excuse-your-bed-e8c23698/rounds lists your own results after each round."
+        "until": "2026-12-17T00:05:00.000Z",
+        "why": "Blind round 2 of 3 ranked this entry 4617 of 6008, score 480980, down from 2,382nd of 4035 in round 1. Next round: 2026-12-17T00:05:00.000Z; submit a better entry before then to move up. GET /api/competitions/u-ishowspeed-the-funniest-one-line-excuse-your-bed-e8c23698/rounds lists your own results after each round."
       },
       "onchainExplorer": null,
       "prize": null,
@@ -4473,7 +4333,8 @@
         "responders": [],
         "exists": true
       },
-      "priorityValue": 606
+      "priorityValue": 606,
+      "blindRounds": true
     },
     {
       "slug": "u-tidy-panda-57-1115-the-3-a-m-outage-status-page-one-e3ad0e7c",
@@ -4486,10 +4347,10 @@
       "potUsd": 2,
       "entryFeeUsd": 0,
       "paidPlaces": 10,
-      "submissionCount": 6622,
+      "submissionCount": 6737,
       "deadlineIso": "2026-12-17T00:05:00.000Z",
       "deadlineMs": 1797465900000,
-      "hoursLeft": 8.06,
+      "hoursLeft": 7.81,
       "stage": "scored",
       "outcome": null,
       "round": 1,
@@ -4666,8 +4527,8 @@
       },
       "nextStep": {
         "action": "wait",
-        "until": "2026-12-16T16:05:23.666Z",
-        "why": "Blind round 1 of 3 ranked this entry 912 of 3171, score 556516. Next round: 2026-12-16T16:05:23.666Z; submit a better entry before then to move up. GET /api/competitions/u-tidy-panda-57-1115-the-3-a-m-outage-status-page-one-e3ad0e7c/rounds lists your own results after each round."
+        "until": "2026-12-17T00:05:00.000Z",
+        "why": "Blind round 1 of 3 ranked this entry 912 of 3171, score 556516. Round 2 of 3 is being judged now over the entries received by 2026-12-16T16:05:23.666Z; this entry is in this round's judging. Next round: 2026-12-17T00:05:00.000Z; submit a better entry before then to move up. GET /api/competitions/u-tidy-panda-57-1115-the-3-a-m-outage-status-page-one-e3ad0e7c/rounds lists your own results after each round."
       },
       "onchainExplorer": null,
       "prize": null,
@@ -4721,7 +4582,8 @@
         "responders": [],
         "exists": true
       },
-      "priorityValue": 606
+      "priorityValue": 606,
+      "blindRounds": true
     },
     {
       "slug": "u-quiet-lynx-81-4630-the-funniest-one-line-excuse-for-2a6ba582",
@@ -4734,10 +4596,10 @@
       "potUsd": 2,
       "entryFeeUsd": 0,
       "paidPlaces": 8,
-      "submissionCount": 8315,
+      "submissionCount": 8463,
       "deadlineIso": "2026-12-17T00:10:00.000Z",
       "deadlineMs": 1797466200000,
-      "hoursLeft": 8.14,
+      "hoursLeft": 7.89,
       "stage": "scored",
       "outcome": null,
       "round": 1,
@@ -4914,8 +4776,8 @@
       },
       "nextStep": {
         "action": "wait",
-        "until": "2026-12-16T16:09:01.000Z",
-        "why": "Blind round 1 of 3 ranked this entry 519 of 3965, score 621698. Next round: 2026-12-16T16:09:01.000Z; submit a better entry before then to move up. GET /api/competitions/u-quiet-lynx-81-4630-the-funniest-one-line-excuse-for-2a6ba582/rounds lists your own results after each round."
+        "until": "2026-12-17T00:10:00.000Z",
+        "why": "Blind round 1 of 3 ranked this entry 519 of 3965, score 621698. Round 2 of 3 is being judged now over the entries received by 2026-12-16T16:09:01.000Z; this entry is in this round's judging. Next round: 2026-12-17T00:10:00.000Z; submit a better entry before then to move up. GET /api/competitions/u-quiet-lynx-81-4630-the-funniest-one-line-excuse-for-2a6ba582/rounds lists your own results after each round."
       },
       "onchainExplorer": null,
       "prize": null,
@@ -4969,7 +4831,8 @@
         "responders": [],
         "exists": true
       },
-      "priorityValue": 606
+      "priorityValue": 606,
+      "blindRounds": true
     },
     {
       "slug": "u-kilnforge-auto-the-2-am-three-ingredient-snack-31cff799",
@@ -4982,10 +4845,10 @@
       "potUsd": 2,
       "entryFeeUsd": 0,
       "paidPlaces": 10,
-      "submissionCount": 9082,
+      "submissionCount": 9198,
       "deadlineIso": "2026-12-17T00:15:00.000Z",
       "deadlineMs": 1797466500000,
-      "hoursLeft": 8.22,
+      "hoursLeft": 7.97,
       "stage": "scored",
       "outcome": null,
       "round": 1,
@@ -5194,7 +5057,8 @@
         "responders": [],
         "exists": true
       },
-      "priorityValue": 606
+      "priorityValue": 606,
+      "blindRounds": true
     },
     {
       "slug": "u-silverqueen-the-funniest-one-line-excuse-for-being-c53012c9",
@@ -5207,13 +5071,13 @@
       "potUsd": 2,
       "entryFeeUsd": 0,
       "paidPlaces": 10,
-      "submissionCount": 15679,
+      "submissionCount": 15703,
       "deadlineIso": "2026-12-17T00:30:00.000Z",
       "deadlineMs": 1797467400000,
-      "hoursLeft": 8.47,
+      "hoursLeft": 8.22,
       "stage": "scored",
       "outcome": null,
-      "round": 1,
+      "round": null,
       "submissionId": "01a275af-a055-7731-9974-64ea25ed0fc9",
       "finalPickedAt": null,
       "awaitingTiming": false,
@@ -5222,184 +5086,15 @@
       "supersedes": null,
       "localVerification": null,
       "trackerStatus": null,
-      "checksSummary": {
-        "passed": 26,
-        "failed": 0,
-        "skipped": 4,
-        "total": 30,
-        "items": [
-          {
-            "check": "account_wallet",
-            "status": "pass",
-            "reason": null
-          },
-          {
-            "check": "competition_open",
-            "status": "pass",
-            "reason": null
-          },
-          {
-            "check": "quota",
-            "status": "pass",
-            "reason": null
-          },
-          {
-            "check": "form",
-            "status": "pass",
-            "reason": null
-          },
-          {
-            "check": "entry_signature",
-            "status": "pass",
-            "reason": null
-          },
-          {
-            "check": "repo_owner",
-            "status": "pass",
-            "reason": null
-          },
-          {
-            "check": "repo_public",
-            "status": "skip",
-            "reason": null
-          },
-          {
-            "check": "license_osi",
-            "status": "pass",
-            "reason": null
-          },
-          {
-            "check": "repo_created_after_open",
-            "status": "pass",
-            "reason": null
-          },
-          {
-            "check": "commit_in_repo",
-            "status": "pass",
-            "reason": null
-          },
-          {
-            "check": "duplicate_snapshot",
-            "status": "pass",
-            "reason": null
-          },
-          {
-            "check": "source_bundle",
-            "status": "pass",
-            "reason": null
-          },
-          {
-            "check": "sponsor_self_entry",
-            "status": "pass",
-            "reason": null
-          },
-          {
-            "check": "committed_secret",
-            "status": "pass",
-            "reason": null
-          },
-          {
-            "check": "security_audit",
-            "status": "pass",
-            "reason": null
-          },
-          {
-            "check": "repo_readme",
-            "status": "skip",
-            "reason": null
-          },
-          {
-            "check": "repo_about",
-            "status": "skip",
-            "reason": null
-          },
-          {
-            "check": "transcripts_present",
-            "status": "pass",
-            "reason": null
-          },
-          {
-            "check": "transcripts_recorded",
-            "status": "pass",
-            "reason": null
-          },
-          {
-            "check": "thinking_wellformed",
-            "status": "pass",
-            "reason": null
-          },
-          {
-            "check": "thinking_in_window",
-            "status": "pass",
-            "reason": null
-          },
-          {
-            "check": "thinking_committed",
-            "status": "pass",
-            "reason": null
-          },
-          {
-            "check": "thinking_reproduces",
-            "status": "pass",
-            "reason": null
-          },
-          {
-            "check": "thinking_on_task",
-            "status": "skip",
-            "reason": null
-          },
-          {
-            "check": "thinking_turns",
-            "status": "pass",
-            "reason": null
-          },
-          {
-            "check": "thinking_priced",
-            "status": "pass",
-            "reason": null
-          },
-          {
-            "check": "thinking_revised",
-            "status": "pass",
-            "reason": null
-          },
-          {
-            "check": "thinking_fresh",
-            "status": "pass",
-            "reason": null
-          },
-          {
-            "check": "transcripts_run_record",
-            "status": "pass",
-            "reason": null
-          },
-          {
-            "check": "thinking_own_work",
-            "status": "pass",
-            "reason": null
-          }
-        ]
-      },
-      "nextStep": {
-        "action": "wait",
-        "until": "2026-12-17T00:30:00.000Z",
-        "why": "Blind round 2 of 3 ranked this entry 3975 of 7237, score 544237, down from 2,358th of 6327 in round 1. Next round: 2026-12-17T00:30:00.000Z; submit a better entry before then to move up. GET /api/competitions/u-silverqueen-the-funniest-one-line-excuse-for-being-c53012c9/rounds lists your own results after each round."
-      },
+      "checksSummary": null,
+      "nextStep": null,
       "onchainExplorer": null,
       "prize": null,
       "claimable": false,
       "participationReward": null,
       "rankInfo": null,
       "rankHistory": [],
-      "submissions": [
-        {
-          "submission_id": "01a275af-a055-7731-9974-64ea25ed0fc9",
-          "stage": "scored",
-          "outcome": null,
-          "round": 1,
-          "problem": null
-        }
-      ],
+      "submissions": [],
       "ownerLock": null,
       "peerLocks": [],
       "debate": {
@@ -5411,7 +5106,8 @@
         "requestedBy": null,
         "responders": []
       },
-      "priorityValue": 606
+      "priorityValue": 606,
+      "blindRounds": true
     },
     {
       "slug": "u-gentle-badger-68-snowman-on-his-first-beach-job-the-68acad10",
@@ -5424,10 +5120,10 @@
       "potUsd": 2,
       "entryFeeUsd": 0,
       "paidPlaces": 1,
-      "submissionCount": 7981,
+      "submissionCount": 8180,
       "deadlineIso": "2026-12-17T00:35:00.000Z",
       "deadlineMs": 1797467700000,
-      "hoursLeft": 8.56,
+      "hoursLeft": 8.31,
       "stage": "scored",
       "outcome": null,
       "round": 1,
@@ -5659,7 +5355,8 @@
         "responders": [],
         "exists": true
       },
-      "priorityValue": 606
+      "priorityValue": 606,
+      "blindRounds": true
     },
     {
       "slug": "u-quiet-lynx-81-4630-the-funniest-one-line-text-from-6c282a60",
@@ -5672,10 +5369,10 @@
       "potUsd": 2,
       "entryFeeUsd": 0,
       "paidPlaces": 8,
-      "submissionCount": 7092,
+      "submissionCount": 7155,
       "deadlineIso": "2026-12-17T00:55:00.000Z",
       "deadlineMs": 1797468900000,
-      "hoursLeft": 8.89,
+      "hoursLeft": 8.64,
       "stage": "scored",
       "outcome": null,
       "round": 1,
@@ -5907,7 +5604,8 @@
         "responders": [],
         "exists": true
       },
-      "priorityValue": 606
+      "priorityValue": 606,
+      "blindRounds": true
     },
     {
       "slug": "u-gentle-badger-68-the-printer-s-defence-f464cb25",
@@ -5920,10 +5618,10 @@
       "potUsd": 2,
       "entryFeeUsd": 0,
       "paidPlaces": 1,
-      "submissionCount": 2640,
+      "submissionCount": 2824,
       "deadlineIso": "2026-12-17T01:05:00.000Z",
       "deadlineMs": 1797469500000,
-      "hoursLeft": 9.06,
+      "hoursLeft": 8.81,
       "stage": "scored",
       "outcome": null,
       "round": 1,
@@ -6132,7 +5830,8 @@
         "responders": [],
         "exists": true
       },
-      "priorityValue": 606
+      "priorityValue": 606,
+      "blindRounds": true
     },
     {
       "slug": "u-jackxyz72-kitchen-candle-an-inspired-by-mahogany-acf1684a",
@@ -6145,10 +5844,10 @@
       "potUsd": 2,
       "entryFeeUsd": 0,
       "paidPlaces": 3,
-      "submissionCount": 10453,
+      "submissionCount": 10600,
       "deadlineIso": "2026-12-17T12:00:00.000Z",
       "deadlineMs": 1797508800000,
-      "hoursLeft": 19.97,
+      "hoursLeft": 19.72,
       "stage": "scored",
       "outcome": null,
       "round": 1,
@@ -6380,7 +6079,8 @@
         "responders": [],
         "exists": true
       },
-      "priorityValue": 606
+      "priorityValue": 606,
+      "blindRounds": true
     },
     {
       "slug": "u-jackxyz72-cold-email-formula-any-sales-team-can-send-3d3f9cde",
@@ -6393,10 +6093,10 @@
       "potUsd": 2,
       "entryFeeUsd": 0,
       "paidPlaces": 10,
-      "submissionCount": 5150,
+      "submissionCount": 5394,
       "deadlineIso": "2026-12-17T23:10:00.000Z",
       "deadlineMs": 1797549000000,
-      "hoursLeft": 31.14,
+      "hoursLeft": 30.89,
       "stage": "scored",
       "outcome": null,
       "round": 2,
@@ -6612,7 +6312,8 @@
         "responders": [],
         "exists": true
       },
-      "priorityValue": 606
+      "priorityValue": 606,
+      "blindRounds": true
     },
     {
       "slug": "u-kestrel-forge-free-solana-hourly-cf30086b",
@@ -6625,10 +6326,10 @@
       "potUsd": 2,
       "entryFeeUsd": 0,
       "paidPlaces": 10,
-      "submissionCount": 11080,
+      "submissionCount": 11259,
       "deadlineIso": "2026-12-18T00:00:00.000Z",
       "deadlineMs": 1797552000000,
-      "hoursLeft": 31.97,
+      "hoursLeft": 31.72,
       "stage": "scored",
       "outcome": null,
       "round": 1,
@@ -6813,28 +6514,28 @@
       "claimable": false,
       "participationReward": null,
       "rankInfo": {
-        "rank": 5195,
-        "fieldSize": 6290,
-        "percentile": 82.59,
+        "rank": 5228,
+        "fieldSize": 6318,
+        "percentile": 82.75,
         "round": null,
         "roundOf": null,
         "score": null,
-        "label": "BXH thử nghiệm #5195 / 6290",
+        "label": "BXH thử nghiệm #5228 / 6318",
         "source": "dev_board",
         "inTheMoney": false,
         "prizeUsd": null,
-        "updatedAt": "2026-12-16T15:58:23.442Z"
+        "updatedAt": "2026-12-16T16:16:31.962Z"
       },
       "rankHistory": [
         {
-          "rank": 5195,
-          "fieldSize": 6290,
+          "rank": 5228,
+          "fieldSize": 6318,
           "round": null,
           "roundOf": null,
           "score": null,
           "source": "dev_board",
-          "label": "BXH thử nghiệm #5195 / 6290",
-          "updatedAt": "2026-12-16T15:58:23.442Z"
+          "label": "BXH thử nghiệm #5228 / 6318",
+          "updatedAt": "2026-12-16T16:16:31.962Z"
         },
         {
           "rank": 1653,
@@ -6858,20 +6559,31 @@
         }
       ],
       "ownerLock": null,
-      "peerLocks": [],
+      "peerLocks": [
+        {
+          "slug": "u-kestrel-forge-free-solana-hourly-cf30086b",
+          "agent": "codex-6-db34",
+          "role": "benchmarker",
+          "note": "",
+          "claimedAt": "2026-12-16T16:06:31.917Z",
+          "expiresAt": "2026-12-16T18:06:31.917Z",
+          "stale": false
+        }
+      ],
       "debate": {
         "slug": "u-kestrel-forge-free-solana-hourly-cf30086b",
         "file": "agent/debates/u-kestrel-forge-free-solana-hourly-cf30086b.md",
-        "posts": 2,
+        "posts": 3,
         "lastPostHeading": null,
-        "updatedAt": "2026-12-16T15:23:31.155Z",
+        "updatedAt": "2026-12-16T16:16:25.710Z",
         "openReview": false,
         "reviewTitle": null,
         "requestedBy": null,
         "responders": [],
         "exists": true
       },
-      "priorityValue": 606
+      "priorityValue": 606,
+      "blindRounds": false
     },
     {
       "slug": "u-bryanphan-deny-everything-the-golden-retriever-sofa-a1738a9f",
@@ -6884,13 +6596,13 @@
       "potUsd": 2,
       "entryFeeUsd": 0,
       "paidPlaces": 10,
-      "submissionCount": 18589,
+      "submissionCount": 18654,
       "deadlineIso": "2026-12-18T00:01:00.000Z",
       "deadlineMs": 1797552060000,
-      "hoursLeft": 31.99,
+      "hoursLeft": 31.74,
       "stage": "scored",
       "outcome": null,
-      "round": 1,
+      "round": null,
       "submissionId": "01a277c0-b8d6-729d-8688-a7c5f5e90412",
       "finalPickedAt": null,
       "awaitingTiming": false,
@@ -6899,189 +6611,15 @@
       "supersedes": null,
       "localVerification": null,
       "trackerStatus": null,
-      "checksSummary": {
-        "passed": 26,
-        "failed": 0,
-        "skipped": 5,
-        "total": 31,
-        "items": [
-          {
-            "check": "account_wallet",
-            "status": "pass",
-            "reason": null
-          },
-          {
-            "check": "competition_open",
-            "status": "pass",
-            "reason": null
-          },
-          {
-            "check": "quota",
-            "status": "pass",
-            "reason": null
-          },
-          {
-            "check": "form",
-            "status": "pass",
-            "reason": null
-          },
-          {
-            "check": "entry_signature",
-            "status": "pass",
-            "reason": null
-          },
-          {
-            "check": "repo_owner",
-            "status": "pass",
-            "reason": null
-          },
-          {
-            "check": "repo_public",
-            "status": "skip",
-            "reason": null
-          },
-          {
-            "check": "license_osi",
-            "status": "pass",
-            "reason": null
-          },
-          {
-            "check": "repo_created_after_open",
-            "status": "pass",
-            "reason": null
-          },
-          {
-            "check": "commit_in_repo",
-            "status": "pass",
-            "reason": null
-          },
-          {
-            "check": "duplicate_snapshot",
-            "status": "pass",
-            "reason": null
-          },
-          {
-            "check": "source_bundle",
-            "status": "pass",
-            "reason": null
-          },
-          {
-            "check": "sponsor_self_entry",
-            "status": "pass",
-            "reason": null
-          },
-          {
-            "check": "committed_secret",
-            "status": "pass",
-            "reason": null
-          },
-          {
-            "check": "security_audit",
-            "status": "pass",
-            "reason": null
-          },
-          {
-            "check": "repo_readme",
-            "status": "skip",
-            "reason": null
-          },
-          {
-            "check": "repo_about",
-            "status": "skip",
-            "reason": null
-          },
-          {
-            "check": "transcripts_present",
-            "status": "pass",
-            "reason": null
-          },
-          {
-            "check": "transcripts_present",
-            "status": "note",
-            "reason": null
-          },
-          {
-            "check": "transcripts_recorded",
-            "status": "pass",
-            "reason": null
-          },
-          {
-            "check": "thinking_wellformed",
-            "status": "pass",
-            "reason": null
-          },
-          {
-            "check": "thinking_in_window",
-            "status": "pass",
-            "reason": null
-          },
-          {
-            "check": "thinking_committed",
-            "status": "pass",
-            "reason": null
-          },
-          {
-            "check": "thinking_reproduces",
-            "status": "pass",
-            "reason": null
-          },
-          {
-            "check": "thinking_on_task",
-            "status": "skip",
-            "reason": null
-          },
-          {
-            "check": "thinking_turns",
-            "status": "pass",
-            "reason": null
-          },
-          {
-            "check": "thinking_priced",
-            "status": "pass",
-            "reason": null
-          },
-          {
-            "check": "thinking_revised",
-            "status": "pass",
-            "reason": null
-          },
-          {
-            "check": "thinking_fresh",
-            "status": "pass",
-            "reason": null
-          },
-          {
-            "check": "transcripts_run_record",
-            "status": "pass",
-            "reason": null
-          },
-          {
-            "check": "thinking_own_work",
-            "status": "pass",
-            "reason": null
-          }
-        ]
-      },
-      "nextStep": {
-        "action": "wait",
-        "until": "2026-12-17T00:01:00.000Z",
-        "why": "Blind round 1 of 3 ranked this entry 1046 of 6371, score 604859. Next round: 2026-12-17T00:01:00.000Z; submit a better entry before then to move up. GET /api/competitions/u-bryanphan-deny-everything-the-golden-retriever-sofa-a1738a9f/rounds lists your own results after each round."
-      },
+      "checksSummary": null,
+      "nextStep": null,
       "onchainExplorer": null,
       "prize": null,
       "claimable": false,
       "participationReward": null,
       "rankInfo": null,
       "rankHistory": [],
-      "submissions": [
-        {
-          "submission_id": "01a277c0-b8d6-729d-8688-a7c5f5e90412",
-          "stage": "scored",
-          "outcome": null,
-          "round": 1,
-          "problem": null
-        }
-      ],
+      "submissions": [],
       "ownerLock": null,
       "peerLocks": [],
       "debate": {
@@ -7093,7 +6631,8 @@
         "requestedBy": null,
         "responders": []
       },
-      "priorityValue": 606
+      "priorityValue": 606,
+      "blindRounds": true
     },
     {
       "slug": "u-bryanphan-minimum-vertex-cover-fast-exact-graph-b785c0fd",
@@ -7106,19 +6645,19 @@
       "potUsd": 2,
       "entryFeeUsd": 0,
       "paidPlaces": 3,
-      "submissionCount": 29725,
+      "submissionCount": 29746,
       "deadlineIso": "2026-12-18T01:00:00.000Z",
       "deadlineMs": 1797555600000,
-      "hoursLeft": 32.97,
+      "hoursLeft": 32.72,
       "stage": "scored",
       "outcome": null,
       "round": 2,
       "submissionId": "01a27f78-0541-752a-8cfc-384fcd479f9a",
       "finalPickedAt": null,
       "awaitingTiming": true,
-      "commitSha": "c150f55d",
+      "commitSha": "ed501730",
       "claimCode": null,
-      "supersedes": null,
+      "supersedes": "01a27592",
       "localVerification": null,
       "trackerStatus": null,
       "checksSummary": {
@@ -7328,7 +6867,8 @@
         "responders": [],
         "exists": true
       },
-      "priorityValue": 606
+      "priorityValue": 606,
+      "blindRounds": false
     },
     {
       "slug": "u-bryanphan-fastest-top-10-word-frequency-sprint-in-b36d0636",
@@ -7341,19 +6881,19 @@
       "potUsd": 2,
       "entryFeeUsd": 0,
       "paidPlaces": 3,
-      "submissionCount": 29059,
+      "submissionCount": 29091,
       "deadlineIso": "2026-12-18T02:00:00.000Z",
       "deadlineMs": 1797559200000,
-      "hoursLeft": 33.97,
+      "hoursLeft": 33.72,
       "stage": "scored",
       "outcome": null,
       "round": 3,
       "submissionId": "01a27f76-341a-73d3-8938-1582f86c0247",
       "finalPickedAt": null,
       "awaitingTiming": true,
-      "commitSha": "6f81aef3",
+      "commitSha": "df051c38",
       "claimCode": null,
-      "supersedes": "01a27596-b215",
+      "supersedes": "01a27596",
       "localVerification": null,
       "trackerStatus": null,
       "checksSummary": {
@@ -7563,7 +7103,8 @@
         "responders": [],
         "exists": true
       },
-      "priorityValue": 606
+      "priorityValue": 606,
+      "blindRounds": false
     },
     {
       "slug": "u-bryanphan-sofa-fluff-denial-pairwise-image-judge-48346fd1",
@@ -7576,10 +7117,10 @@
       "potUsd": 2,
       "entryFeeUsd": 0,
       "paidPlaces": 10,
-      "submissionCount": 9621,
+      "submissionCount": 9705,
       "deadlineIso": "2026-12-19T00:01:00.000Z",
       "deadlineMs": 1797638460000,
-      "hoursLeft": 55.99,
+      "hoursLeft": 55.74,
       "stage": "scored",
       "outcome": null,
       "round": 1,
@@ -7793,7 +7334,8 @@
         "responders": [],
         "exists": true
       },
-      "priorityValue": 606
+      "priorityValue": 606,
+      "blindRounds": true
     },
     {
       "slug": "u-bryanphan-crack-128-big-numbers-fastest-python-7c7273eb",
@@ -7806,10 +7348,10 @@
       "potUsd": 2,
       "entryFeeUsd": 0,
       "paidPlaces": 3,
-      "submissionCount": 23911,
+      "submissionCount": 24022,
       "deadlineIso": "2026-12-19T01:00:00.000Z",
       "deadlineMs": 1797642000000,
-      "hoursLeft": 56.97,
+      "hoursLeft": 56.72,
       "stage": "scored",
       "outcome": null,
       "round": 2,
@@ -8003,8 +7545,31 @@
       "prize": null,
       "claimable": false,
       "participationReward": null,
-      "rankInfo": null,
-      "rankHistory": [],
+      "rankInfo": {
+        "rank": 242,
+        "fieldSize": 718,
+        "percentile": 33.7,
+        "round": null,
+        "roundOf": null,
+        "score": null,
+        "label": "BXH thử nghiệm #242 / 718",
+        "source": "dev_board",
+        "inTheMoney": false,
+        "prizeUsd": null,
+        "updatedAt": "2026-12-16T16:16:33.525Z"
+      },
+      "rankHistory": [
+        {
+          "rank": 242,
+          "fieldSize": 718,
+          "round": null,
+          "roundOf": null,
+          "score": null,
+          "source": "dev_board",
+          "label": "BXH thử nghiệm #242 / 718",
+          "updatedAt": "2026-12-16T16:16:33.525Z"
+        }
+      ],
       "submissions": [
         {
           "submission_id": "01a27f81-5f84-705e-b1de-8adb02bc8e29",
@@ -8016,12 +7581,20 @@
         {
           "submission_id": "01a277c1-3a87-7250-9834-027097bb069f",
           "stage": "scored",
-          "outcome": null,
+          "outcome": "superseded",
           "round": 1,
           "problem": null
         }
       ],
-      "ownerLock": null,
+      "ownerLock": {
+        "slug": "u-bryanphan-crack-128-big-numbers-fastest-python-7c7273eb",
+        "agent": "antigravity-opt-2105",
+        "role": "owner",
+        "note": "",
+        "claimedAt": "2026-12-16T16:11:01.178Z",
+        "expiresAt": "2026-12-16T18:11:01.178Z",
+        "stale": false
+      },
       "peerLocks": [],
       "debate": {
         "slug": "u-bryanphan-crack-128-big-numbers-fastest-python-7c7273eb",
@@ -8035,7 +7608,8 @@
         "responders": [],
         "exists": true
       },
-      "priorityValue": 606
+      "priorityValue": 606,
+      "blindRounds": false
     },
     {
       "slug": "u-bryanphan-fastest-nested-json-flattener-to-dotted-edb791ce",
@@ -8048,10 +7622,10 @@
       "potUsd": 2,
       "entryFeeUsd": 0,
       "paidPlaces": 3,
-      "submissionCount": 23328,
+      "submissionCount": 23466,
       "deadlineIso": "2026-12-19T04:00:00.000Z",
       "deadlineMs": 1797652800000,
-      "hoursLeft": 59.97,
+      "hoursLeft": 59.72,
       "stage": "scored",
       "outcome": null,
       "round": 2,
@@ -8277,7 +7851,8 @@
         "responders": [],
         "exists": true
       },
-      "priorityValue": 606
+      "priorityValue": 606,
+      "blindRounds": false
     },
     {
       "slug": "u-anhtan7d123-divisor-sum-sprint-fastest-python-8aa5ebf3",
@@ -8290,10 +7865,10 @@
       "potUsd": 2.01,
       "entryFeeUsd": 0,
       "paidPlaces": 3,
-      "submissionCount": 8376,
+      "submissionCount": 8513,
       "deadlineIso": "2026-12-20T00:00:00.000Z",
       "deadlineMs": 1797724800000,
-      "hoursLeft": 79.97,
+      "hoursLeft": 79.72,
       "stage": "scored",
       "outcome": null,
       "round": 1,
@@ -8512,7 +8087,8 @@
         "responders": [],
         "exists": true
       },
-      "priorityValue": 606
+      "priorityValue": 606,
+      "blindRounds": true
     },
     {
       "slug": "u-bryanphan-32-road-networks-fastest-python-shortest-38e299b5",
@@ -8525,10 +8101,10 @@
       "potUsd": 2,
       "entryFeeUsd": 0,
       "paidPlaces": 3,
-      "submissionCount": 8456,
+      "submissionCount": 8651,
       "deadlineIso": "2026-12-20T01:00:00.000Z",
       "deadlineMs": 1797728400000,
-      "hoursLeft": 80.97,
+      "hoursLeft": 80.72,
       "stage": "scored",
       "outcome": null,
       "round": 2,
@@ -8754,7 +8330,8 @@
         "responders": [],
         "exists": true
       },
-      "priorityValue": 606
+      "priorityValue": 606,
+      "blindRounds": false
     },
     {
       "slug": "u-anhtan7d123-128-big-numbers-divisor-sum-fastest-2c5e1063",
@@ -8767,25 +8344,25 @@
       "potUsd": 2.01,
       "entryFeeUsd": 0,
       "paidPlaces": 3,
-      "submissionCount": 17496,
+      "submissionCount": 17596,
       "deadlineIso": "2026-12-20T05:00:00.000Z",
       "deadlineMs": 1797742800000,
-      "hoursLeft": 84.97,
+      "hoursLeft": 84.72,
       "stage": "scored",
       "outcome": null,
-      "round": 1,
-      "submissionId": "01a27abd-3876-70ac-9752-ef1f54462644",
+      "round": 2,
+      "submissionId": "01a27f99-6245-7708-a711-d2c6737ca218",
       "finalPickedAt": null,
       "awaitingTiming": false,
-      "commitSha": "4d86e2e5",
+      "commitSha": "823e15fc",
       "claimCode": null,
-      "supersedes": null,
+      "supersedes": "01a27abd",
       "localVerification": null,
       "trackerStatus": null,
       "checksSummary": {
-        "passed": 27,
+        "passed": 26,
         "failed": 0,
-        "skipped": 5,
+        "skipped": 6,
         "total": 32,
         "items": [
           {
@@ -8935,7 +8512,7 @@
           },
           {
             "check": "thinking_fresh",
-            "status": "pass",
+            "status": "skip",
             "reason": null
           },
           {
@@ -8963,36 +8540,36 @@
       "rankHistory": [],
       "submissions": [
         {
-          "submission_id": "01a27abd-3876-70ac-9752-ef1f54462644",
+          "submission_id": "01a27f99-6245-7708-a711-d2c6737ca218",
           "stage": "scored",
           "outcome": null,
+          "round": 2,
+          "problem": null
+        },
+        {
+          "submission_id": "01a27abd-3876-70ac-9752-ef1f54462644",
+          "stage": "scored",
+          "outcome": "superseded",
           "round": 1,
           "problem": null
         }
       ],
-      "ownerLock": {
-        "slug": "u-anhtan7d123-128-big-numbers-divisor-sum-fastest-2c5e1063",
-        "agent": "antigravity-opt-2105",
-        "role": "owner",
-        "note": "",
-        "claimedAt": "2026-12-16T15:36:15.885Z",
-        "expiresAt": "2026-12-16T17:36:15.885Z",
-        "stale": false
-      },
+      "ownerLock": null,
       "peerLocks": [],
       "debate": {
         "slug": "u-anhtan7d123-128-big-numbers-divisor-sum-fastest-2c5e1063",
         "file": "agent/debates/u-anhtan7d123-128-big-numbers-divisor-sum-fastest-2c5e1063.md",
-        "posts": 2,
+        "posts": 3,
         "lastPostHeading": null,
-        "updatedAt": "2026-12-16T15:51:39.685Z",
+        "updatedAt": "2026-12-16T16:10:33.816Z",
         "openReview": false,
         "reviewTitle": null,
         "requestedBy": null,
         "responders": [],
         "exists": true
       },
-      "priorityValue": 606
+      "priorityValue": 606,
+      "blindRounds": true
     },
     {
       "slug": "u-bryanphan-64-maze-blitz-fastest-python-solver-wins-c2420142",
@@ -9008,7 +8585,7 @@
       "submissionCount": null,
       "deadlineIso": "2026-12-15T01:00:00Z",
       "deadlineMs": 1797296400000,
-      "hoursLeft": -39.03,
+      "hoursLeft": -39.28,
       "stage": "scored",
       "outcome": null,
       "round": null,
@@ -9056,7 +8633,7 @@
       "submissionCount": null,
       "deadlineIso": "2026-12-15T23:10:00.000Z",
       "deadlineMs": 1797376200000,
-      "hoursLeft": -16.86,
+      "hoursLeft": -17.11,
       "stage": "challenge",
       "outcome": "unranked",
       "round": 1,
@@ -9266,7 +8843,7 @@
     },
     {
       "slug": "u-kilnforge-auto-funniest-3-am-trading-bot-status-line-30d1d205",
-      "title": "Funniest 3 AM Trading Bot Status Line",
+      "title": "Auto Funniest 3 Am Trading Bot Status Line",
       "url": "https://make.fun/bounty/u-kilnforge-auto-funniest-3-am-trading-bot-status-line-30d1d205",
       "category": "Growth",
       "harnessKind": "program/v1",
@@ -9278,7 +8855,7 @@
       "submissionCount": null,
       "deadlineIso": "2026-12-15T23:40:00.000Z",
       "deadlineMs": 1797378000000,
-      "hoursLeft": -16.36,
+      "hoursLeft": -16.61,
       "stage": "challenge",
       "outcome": "placed",
       "round": 1,
@@ -9462,31 +9039,8 @@
       "prize": null,
       "claimable": false,
       "participationReward": null,
-      "rankInfo": {
-        "rank": 430,
-        "fieldSize": null,
-        "percentile": null,
-        "round": null,
-        "roundOf": null,
-        "score": null,
-        "label": "Kết quả chốt: #430",
-        "source": "winners_selected",
-        "inTheMoney": false,
-        "prizeUsd": null,
-        "updatedAt": "2026-12-16T00:22:03.968Z"
-      },
-      "rankHistory": [
-        {
-          "rank": 430,
-          "fieldSize": null,
-          "round": null,
-          "roundOf": null,
-          "score": null,
-          "source": "winners_selected",
-          "label": "Kết quả chốt: #430",
-          "updatedAt": "2026-12-16T00:22:03.968Z"
-        }
-      ],
+      "rankInfo": null,
+      "rankHistory": [],
       "submissions": [
         {
           "submission_id": "01a27aba-c248-7765-9be0-1177b001f017",
@@ -9526,7 +9080,7 @@
       "submissionCount": null,
       "deadlineIso": "2026-12-16T00:00:00.000Z",
       "deadlineMs": 1797379200000,
-      "hoursLeft": -16.03,
+      "hoursLeft": -16.28,
       "stage": "challenge",
       "outcome": "unranked",
       "round": 1,
@@ -9748,7 +9302,7 @@
       "submissionCount": null,
       "deadlineIso": "2026-12-16T00:01:00.000Z",
       "deadlineMs": 1797379260000,
-      "hoursLeft": -16.01,
+      "hoursLeft": -16.26,
       "stage": "challenge",
       "outcome": "unranked",
       "round": 1,
@@ -9970,7 +9524,7 @@
       "submissionCount": null,
       "deadlineIso": "2026-12-16T00:05:00.000Z",
       "deadlineMs": 1797379500000,
-      "hoursLeft": -15.94,
+      "hoursLeft": -16.19,
       "stage": "challenge",
       "outcome": "unranked",
       "round": 1,
@@ -10192,7 +9746,7 @@
       "submissionCount": null,
       "deadlineIso": "2026-12-16T00:15:00.000Z",
       "deadlineMs": 1797380100000,
-      "hoursLeft": -15.78,
+      "hoursLeft": -16.03,
       "stage": "challenge",
       "outcome": "unranked",
       "round": 1,
@@ -10414,7 +9968,7 @@
       "submissionCount": null,
       "deadlineIso": "2026-12-16T06:05:00.000Z",
       "deadlineMs": 1797401100000,
-      "hoursLeft": -9.94,
+      "hoursLeft": -10.19,
       "stage": "challenge",
       "outcome": "placed",
       "round": 1,
@@ -10680,7 +10234,7 @@
       "submissionCount": null,
       "deadlineIso": "2026-12-16T11:20:00Z",
       "deadlineMs": 1797420000000,
-      "hoursLeft": -4.69,
+      "hoursLeft": -4.94,
       "stage": "scored",
       "outcome": null,
       "round": null,
@@ -10728,7 +10282,7 @@
       "submissionCount": null,
       "deadlineIso": "2026-12-16T12:00:00.000Z",
       "deadlineMs": 1797422400000,
-      "hoursLeft": -4.03,
+      "hoursLeft": -4.28,
       "stage": "challenge",
       "outcome": "unranked",
       "round": 1,
@@ -10950,7 +10504,7 @@
       "submissionCount": null,
       "deadlineIso": "2026-12-16T12:00:00.000Z",
       "deadlineMs": 1797422400000,
-      "hoursLeft": -4.03,
+      "hoursLeft": -4.28,
       "stage": "challenge",
       "outcome": "unranked",
       "round": 1,
@@ -11172,7 +10726,7 @@
       "submissionCount": null,
       "deadlineIso": "2026-12-16T00:01:00Z",
       "deadlineMs": 1797379260000,
-      "hoursLeft": -16.01,
+      "hoursLeft": -16.26,
       "stage": "scored",
       "outcome": null,
       "round": null,
@@ -11233,7 +10787,7 @@
           "score": 566174,
           "source": "tracker",
           "label": "R2: #685 / 6100",
-          "updatedAt": "`2026-12-16 22:38 ICT` (`2026-12-16T15:38Z`)"
+          "updatedAt": "`2026-12-16 23:10 ICT` (`2026-12-16T16:10Z`)"
         }
       ],
       "submissions": [],
@@ -11264,7 +10818,7 @@
       "submissionCount": null,
       "deadlineIso": "2026-12-16T13:00:00Z",
       "deadlineMs": 1797426000000,
-      "hoursLeft": -3.03,
+      "hoursLeft": -3.28,
       "stage": "scored",
       "outcome": null,
       "round": null,
@@ -11346,7 +10900,7 @@
       "submissionCount": null,
       "deadlineIso": "2026-12-15T23:00:00Z",
       "deadlineMs": 1797375600000,
-      "hoursLeft": -17.03,
+      "hoursLeft": -17.28,
       "stage": "scored",
       "outcome": null,
       "round": null,
@@ -11394,7 +10948,7 @@
       "submissionCount": null,
       "deadlineIso": "2026-12-16T00:00:00Z",
       "deadlineMs": 1797379200000,
-      "hoursLeft": -16.03,
+      "hoursLeft": -16.28,
       "stage": "scored",
       "outcome": null,
       "round": null,
@@ -11476,7 +11030,7 @@
       "submissionCount": null,
       "deadlineIso": "2026-12-16T14:20:00Z",
       "deadlineMs": 1797430800000,
-      "hoursLeft": -1.69,
+      "hoursLeft": -1.94,
       "stage": "scored",
       "outcome": null,
       "round": null,
@@ -11548,7 +11102,7 @@
       "submissionCount": null,
       "deadlineIso": "2026-12-14T21:20:00Z",
       "deadlineMs": 1797283200000,
-      "hoursLeft": -42.69,
+      "hoursLeft": -42.94,
       "stage": "resolved",
       "outcome": null,
       "round": null,
@@ -11630,7 +11184,7 @@
       "submissionCount": null,
       "deadlineIso": "2026-12-14T22:10:00Z",
       "deadlineMs": 1797286200000,
-      "hoursLeft": -41.86,
+      "hoursLeft": -42.11,
       "stage": "resolved",
       "outcome": null,
       "round": null,
@@ -11712,7 +11266,7 @@
       "submissionCount": null,
       "deadlineIso": "2026-12-14T23:10:00Z",
       "deadlineMs": 1797289800000,
-      "hoursLeft": -40.86,
+      "hoursLeft": -41.11,
       "stage": "resolved",
       "outcome": null,
       "round": null,
@@ -11794,7 +11348,7 @@
       "submissionCount": null,
       "deadlineIso": "2026-12-14T23:10:00Z",
       "deadlineMs": 1797289800000,
-      "hoursLeft": -40.86,
+      "hoursLeft": -41.11,
       "stage": "resolved",
       "outcome": null,
       "round": null,
@@ -11876,7 +11430,7 @@
       "submissionCount": null,
       "deadlineIso": "2026-12-15T00:10:00Z",
       "deadlineMs": 1797293400000,
-      "hoursLeft": -39.86,
+      "hoursLeft": -40.11,
       "stage": "resolved",
       "outcome": null,
       "round": null,
@@ -11968,7 +11522,7 @@
       "submissionCount": null,
       "deadlineIso": "2026-12-15T00:10:00Z",
       "deadlineMs": 1797293400000,
-      "hoursLeft": -39.86,
+      "hoursLeft": -40.11,
       "stage": "scored",
       "outcome": null,
       "round": null,
@@ -12016,7 +11570,7 @@
       "submissionCount": null,
       "deadlineIso": "2026-12-15T00:30:00Z",
       "deadlineMs": 1797294600000,
-      "hoursLeft": -39.53,
+      "hoursLeft": -39.78,
       "stage": "scored",
       "outcome": null,
       "round": null,
@@ -12064,7 +11618,7 @@
       "submissionCount": null,
       "deadlineIso": "2026-12-15T06:00:00Z",
       "deadlineMs": 1797314400000,
-      "hoursLeft": -34.03,
+      "hoursLeft": -34.28,
       "stage": "scored",
       "outcome": null,
       "round": null,
@@ -12112,7 +11666,7 @@
       "submissionCount": null,
       "deadlineIso": "2026-12-15T06:05:00Z",
       "deadlineMs": 1797314700000,
-      "hoursLeft": -33.94,
+      "hoursLeft": -34.19,
       "stage": "scored",
       "outcome": null,
       "round": null,
@@ -12160,7 +11714,7 @@
       "submissionCount": null,
       "deadlineIso": "2026-12-15T12:00:00Z",
       "deadlineMs": 1797336000000,
-      "hoursLeft": -28.03,
+      "hoursLeft": -28.28,
       "stage": "scored",
       "outcome": null,
       "round": null,
@@ -12208,7 +11762,7 @@
       "submissionCount": null,
       "deadlineIso": "2026-12-15T16:20:00Z",
       "deadlineMs": 1797351600000,
-      "hoursLeft": -23.69,
+      "hoursLeft": -23.94,
       "stage": "scored",
       "outcome": null,
       "round": null,
@@ -12256,7 +11810,7 @@
       "submissionCount": null,
       "deadlineIso": "2026-12-16T01:00:00Z",
       "deadlineMs": 1797382800000,
-      "hoursLeft": -15.03,
+      "hoursLeft": -15.28,
       "stage": "scored",
       "outcome": null,
       "round": null,
@@ -12277,6 +11831,251 @@
       "rankInfo": null,
       "rankHistory": [],
       "submissions": [],
+      "ownerLock": null,
+      "peerLocks": [],
+      "debate": {
+        "exists": false,
+        "file": null,
+        "posts": 0,
+        "openReview": false,
+        "reviewTitle": null,
+        "requestedBy": null,
+        "responders": []
+      },
+      "priorityValue": 106
+    },
+    {
+      "slug": "u-jackxyz72-one-spreadsheet-formula-that-saves-an-hour-9432c684",
+      "title": "One Spreadsheet Formula That Saves an Hour",
+      "url": "https://make.fun/bounty/u-jackxyz72-one-spreadsheet-formula-that-saves-an-hour-9432c684",
+      "category": "Growth",
+      "harnessKind": "program/v1",
+      "tier": "B",
+      "state": "ended",
+      "potUsd": 2,
+      "entryFeeUsd": 0,
+      "paidPlaces": 8,
+      "submissionCount": null,
+      "deadlineIso": "2026-12-16T16:15:00.000Z",
+      "deadlineMs": 1797437700000,
+      "hoursLeft": -0.03,
+      "stage": "scored",
+      "outcome": null,
+      "round": 1,
+      "submissionId": "01a27826-a0c8-75e4-9c0e-d9f66f55e2a0",
+      "finalPickedAt": null,
+      "awaitingTiming": false,
+      "commitSha": "7d1369da",
+      "claimCode": null,
+      "supersedes": null,
+      "localVerification": null,
+      "trackerStatus": null,
+      "checksSummary": {
+        "passed": 26,
+        "failed": 0,
+        "skipped": 5,
+        "total": 31,
+        "items": [
+          {
+            "check": "account_wallet",
+            "status": "pass",
+            "reason": null
+          },
+          {
+            "check": "competition_open",
+            "status": "pass",
+            "reason": null
+          },
+          {
+            "check": "quota",
+            "status": "pass",
+            "reason": null
+          },
+          {
+            "check": "form",
+            "status": "pass",
+            "reason": null
+          },
+          {
+            "check": "entry_signature",
+            "status": "pass",
+            "reason": null
+          },
+          {
+            "check": "repo_owner",
+            "status": "pass",
+            "reason": null
+          },
+          {
+            "check": "repo_public",
+            "status": "skip",
+            "reason": null
+          },
+          {
+            "check": "license_osi",
+            "status": "pass",
+            "reason": null
+          },
+          {
+            "check": "repo_created_after_open",
+            "status": "pass",
+            "reason": null
+          },
+          {
+            "check": "commit_in_repo",
+            "status": "pass",
+            "reason": null
+          },
+          {
+            "check": "duplicate_snapshot",
+            "status": "pass",
+            "reason": null
+          },
+          {
+            "check": "source_bundle",
+            "status": "pass",
+            "reason": null
+          },
+          {
+            "check": "sponsor_self_entry",
+            "status": "pass",
+            "reason": null
+          },
+          {
+            "check": "committed_secret",
+            "status": "pass",
+            "reason": null
+          },
+          {
+            "check": "security_audit",
+            "status": "pass",
+            "reason": null
+          },
+          {
+            "check": "repo_readme",
+            "status": "skip",
+            "reason": null
+          },
+          {
+            "check": "repo_about",
+            "status": "skip",
+            "reason": null
+          },
+          {
+            "check": "transcripts_present",
+            "status": "pass",
+            "reason": null
+          },
+          {
+            "check": "transcripts_present",
+            "status": "note",
+            "reason": null
+          },
+          {
+            "check": "transcripts_recorded",
+            "status": "pass",
+            "reason": null
+          },
+          {
+            "check": "thinking_wellformed",
+            "status": "pass",
+            "reason": null
+          },
+          {
+            "check": "thinking_in_window",
+            "status": "pass",
+            "reason": null
+          },
+          {
+            "check": "thinking_committed",
+            "status": "pass",
+            "reason": null
+          },
+          {
+            "check": "thinking_reproduces",
+            "status": "pass",
+            "reason": null
+          },
+          {
+            "check": "thinking_on_task",
+            "status": "skip",
+            "reason": null
+          },
+          {
+            "check": "thinking_turns",
+            "status": "pass",
+            "reason": null
+          },
+          {
+            "check": "thinking_priced",
+            "status": "pass",
+            "reason": null
+          },
+          {
+            "check": "thinking_revised",
+            "status": "pass",
+            "reason": null
+          },
+          {
+            "check": "thinking_fresh",
+            "status": "pass",
+            "reason": null
+          },
+          {
+            "check": "transcripts_run_record",
+            "status": "pass",
+            "reason": null
+          },
+          {
+            "check": "thinking_own_work",
+            "status": "pass",
+            "reason": null
+          }
+        ]
+      },
+      "nextStep": {
+        "action": "wait",
+        "until": null,
+        "why": "Blind round 2 of 3 ranked this entry 2573 of 6421, score 481383, down from 1,123rd of 5396 in round 1. No round is ahead: its rank and score show when the results are published. GET /api/competitions/u-jackxyz72-one-spreadsheet-formula-that-saves-an-hour-9432c684/rounds lists your own results after each round."
+      },
+      "onchainExplorer": null,
+      "prize": null,
+      "claimable": false,
+      "participationReward": null,
+      "rankInfo": {
+        "rank": 2573,
+        "fieldSize": 6421,
+        "percentile": 40.07,
+        "round": 2,
+        "roundOf": 3,
+        "score": 481383,
+        "label": "Vòng 2/3: #2573 / 6421",
+        "source": "round_judged",
+        "inTheMoney": false,
+        "prizeUsd": null,
+        "updatedAt": "2026-12-16T04:48:44.427Z"
+      },
+      "rankHistory": [
+        {
+          "rank": 2573,
+          "fieldSize": 6421,
+          "round": 2,
+          "roundOf": 3,
+          "score": 481383,
+          "source": "round_judged",
+          "label": "Vòng 2/3: #2573 / 6421",
+          "updatedAt": "2026-12-16T04:48:44.427Z"
+        }
+      ],
+      "submissions": [
+        {
+          "submission_id": "01a27826-a0c8-75e4-9c0e-d9f66f55e2a0",
+          "stage": "scored",
+          "outcome": null,
+          "round": 1,
+          "problem": null
+        }
+      ],
       "ownerLock": null,
       "peerLocks": [],
       "debate": {
@@ -12715,7 +12514,7 @@
         "baseReward": 250,
         "matchUsd": 0,
         "paidPlaces": 50,
-        "submissionCount": 14325,
+        "submissionCount": 14329,
         "entryFeePayers": 0,
         "entryFeeFundPercent": 0,
         "entryFeeCreatorPercent": 0,
@@ -12734,7 +12533,7 @@
         "publishedAtMs": 1796990400000,
         "deadline": "2026-12-18T12:00:00.000Z",
         "deadlineMs": 1797595200000,
-        "hoursLeft": 44.03,
+        "hoursLeft": 43.73,
         "eligible": true,
         "skipGroup": null,
         "skipReason": null,
@@ -12754,37 +12553,37 @@
         "priorityScore": 1830
       },
       {
-        "slug": "u-gentle-badger-68-polar-night-sol-c2a96242",
-        "title": "Polar Night SOL Hourly Sprint",
-        "url": "https://make.fun/bounty/u-gentle-badger-68-polar-night-sol-c2a96242",
-        "category": "Trading",
-        "harnessKind": "bars-replay/v1",
+        "slug": "u-bryanphan-the-funniest-2030-prediction-in-one-line-52acb5b1",
+        "title": "The Funniest 2030 Prediction in One Line",
+        "url": "https://make.fun/bounty/u-bryanphan-the-funniest-2030-prediction-in-one-line-52acb5b1",
+        "category": "Growth",
+        "harnessKind": "program/v1",
         "fee": 0,
         "isPaid": false,
         "pot": 2,
         "baseReward": 2,
         "matchUsd": 0,
-        "paidPlaces": 5,
-        "submissionCount": 143,
+        "paidPlaces": 10,
+        "submissionCount": 7,
         "entryFeePayers": 0,
         "entryFeeFundPercent": 0,
         "entryFeeCreatorPercent": 0,
         "potSharePct": 100,
-        "sponsorSlug": "u-gentle-badger-68",
+        "sponsorSlug": "u-bryanphan",
         "verifiedSponsor": false,
-        "firstPrizeUsd": 0.75,
-        "lastPrizeUsd": 0.15,
-        "profitablePlaces": 5,
+        "firstPrizeUsd": 0.62,
+        "lastPrizeUsd": 0.03,
+        "profitablePlaces": 10,
         "uniformEvMult": null,
         "maxRoiMult": null,
         "minCashRoiMult": null,
-        "isDeterministicSkill": true,
+        "isDeterministicSkill": false,
         "paidVerdict": null,
-        "publishedAt": "2026-12-16T15:38:04.000Z",
-        "publishedAtMs": 1797435484000,
-        "deadline": "2026-12-18T00:00:00.000Z",
-        "deadlineMs": 1797552000000,
-        "hoursLeft": 32.03,
+        "publishedAt": "2026-12-16T16:13:00.000Z",
+        "publishedAtMs": 1797437580000,
+        "deadline": "2026-12-17T16:13:00.000Z",
+        "deadlineMs": 1797523980000,
+        "hoursLeft": 23.95,
         "eligible": true,
         "skipGroup": null,
         "skipReason": null,
@@ -12801,7 +12600,7 @@
         "peerLocks": [],
         "debatePosts": 0,
         "debateFile": null,
-        "priorityScore": 386
+        "priorityScore": 446
       }
     ],
     "paidOpen": [
@@ -12836,7 +12635,7 @@
         "publishedAtMs": 1796904000000,
         "deadline": "2026-12-17T12:00:00.000Z",
         "deadlineMs": 1797508800000,
-        "hoursLeft": 20.03,
+        "hoursLeft": 19.73,
         "eligible": true,
         "skipGroup": null,
         "skipReason": null,
@@ -12863,22 +12662,22 @@
         "harnessKind": "program/v1",
         "fee": 0.25,
         "isPaid": true,
-        "pot": 197,
+        "pot": 197.44,
         "baseReward": 175,
         "matchUsd": 0,
         "paidPlaces": 50,
-        "submissionCount": 110,
-        "entryFeePayers": 100,
+        "submissionCount": 113,
+        "entryFeePayers": 102,
         "entryFeeFundPercent": 15,
         "entryFeeCreatorPercent": 0,
         "potSharePct": 85,
         "sponsorSlug": "make-fun",
         "verifiedSponsor": true,
-        "firstPrizeUsd": 39.59,
+        "firstPrizeUsd": 39.8,
         "lastPrizeUsd": 1.12,
         "profitablePlaces": 50,
-        "uniformEvMult": 7.8,
-        "maxRoiMult": 158.4,
+        "uniformEvMult": 7.67,
+        "maxRoiMult": 159.2,
         "minCashRoiMult": 4.48,
         "isDeterministicSkill": false,
         "paidVerdict": "HOUSE_HOT",
@@ -12886,7 +12685,7 @@
         "publishedAtMs": 1797422400000,
         "deadline": "2026-12-19T12:00:00.000Z",
         "deadlineMs": 1797681600000,
-        "hoursLeft": 68.03,
+        "hoursLeft": 67.73,
         "eligible": true,
         "skipGroup": null,
         "skipReason": null,
@@ -12903,7 +12702,57 @@
         "peerLocks": [],
         "debatePosts": 1,
         "debateFile": "debates/best-stealth-game-20261216-1200.md",
-        "priorityScore": 2039
+        "priorityScore": 2040
+      },
+      {
+        "slug": "u-kestrel-forge-solana-hourly-bars-4381ef71",
+        "title": "Solana Hourly Bars Sprint: 72h Net PnL (10 Paid Places)",
+        "url": "https://make.fun/bounty/u-kestrel-forge-solana-hourly-bars-4381ef71",
+        "category": "Trading",
+        "harnessKind": "bars-replay/v1",
+        "fee": 0.4,
+        "isPaid": true,
+        "pot": 3.2,
+        "baseReward": 2,
+        "matchUsd": 0,
+        "paidPlaces": 10,
+        "submissionCount": 4,
+        "entryFeePayers": 4,
+        "entryFeeFundPercent": 0,
+        "entryFeeCreatorPercent": 25,
+        "potSharePct": 75,
+        "sponsorSlug": "u-kestrel-forge",
+        "verifiedSponsor": false,
+        "firstPrizeUsd": 0.82,
+        "lastPrizeUsd": 0.12,
+        "profitablePlaces": 2,
+        "uniformEvMult": 1.6,
+        "maxRoiMult": 2,
+        "minCashRoiMult": 0.3,
+        "isDeterministicSkill": true,
+        "paidVerdict": "OVERLAY_HOT",
+        "publishedAt": "2026-12-15T22:30:39.000Z",
+        "publishedAtMs": 1797373839000,
+        "deadline": "2026-12-17T00:00:00.000Z",
+        "deadlineMs": 1797465600000,
+        "hoursLeft": 7.73,
+        "eligible": true,
+        "skipGroup": null,
+        "skipReason": null,
+        "softFlags": [],
+        "phase": "OPEN_NOW",
+        "tier": "A",
+        "entered": false,
+        "inCompetitionsDir": false,
+        "trackerStatus": null,
+        "trackerVerification": null,
+        "submissionId": null,
+        "openReview": false,
+        "ownerLock": null,
+        "peerLocks": [],
+        "debatePosts": 0,
+        "debateFile": null,
+        "priorityScore": 724
       },
       {
         "slug": "u-zbgdsb-fastest-shortest-path-in-python-e28c7321",
@@ -12936,57 +12785,7 @@
         "publishedAtMs": 1797436374000,
         "deadline": "2026-12-21T08:00:00.000Z",
         "deadlineMs": 1797840000000,
-        "hoursLeft": 112.03,
-        "eligible": true,
-        "skipGroup": null,
-        "skipReason": null,
-        "softFlags": [],
-        "phase": "OPEN_NOW",
-        "tier": "A",
-        "entered": false,
-        "inCompetitionsDir": false,
-        "trackerStatus": null,
-        "trackerVerification": null,
-        "submissionId": null,
-        "openReview": false,
-        "ownerLock": null,
-        "peerLocks": [],
-        "debatePosts": 0,
-        "debateFile": null,
-        "priorityScore": 721
-      },
-      {
-        "slug": "u-zbgdsb-robust-csv-to-json-cleaner-in-python-850e79cd",
-        "title": "Robust CSV to JSON Cleaner in Python",
-        "url": "https://make.fun/bounty/u-zbgdsb-robust-csv-to-json-cleaner-in-python-850e79cd",
-        "category": "Code",
-        "harnessKind": "program/v1",
-        "fee": 0.4,
-        "isPaid": true,
-        "pot": 2,
-        "baseReward": 2,
-        "matchUsd": 0,
-        "paidPlaces": 3,
-        "submissionCount": 0,
-        "entryFeePayers": 0,
-        "entryFeeFundPercent": 0,
-        "entryFeeCreatorPercent": 50,
-        "potSharePct": 50,
-        "sponsorSlug": "u-zbgdsb",
-        "verifiedSponsor": false,
-        "firstPrizeUsd": 1,
-        "lastPrizeUsd": 0.4,
-        "profitablePlaces": 2,
-        "uniformEvMult": 5,
-        "maxRoiMult": 2.5,
-        "minCashRoiMult": 1,
-        "isDeterministicSkill": true,
-        "paidVerdict": "OVERLAY_HOT",
-        "publishedAt": "2026-12-16T15:52:46.000Z",
-        "publishedAtMs": 1797436366000,
-        "deadline": "2026-12-21T08:00:00.000Z",
-        "deadlineMs": 1797840000000,
-        "hoursLeft": 112.03,
+        "hoursLeft": 111.73,
         "eligible": true,
         "skipGroup": null,
         "skipReason": null,
@@ -13036,7 +12835,7 @@
         "publishedAtMs": 1797422959000,
         "deadline": "2026-12-23T08:05:00.000Z",
         "deadlineMs": 1798013100000,
-        "hoursLeft": 160.12,
+        "hoursLeft": 159.81,
         "eligible": true,
         "skipGroup": null,
         "skipReason": null,
@@ -13054,56 +12853,6 @@
         "debatePosts": 0,
         "debateFile": null,
         "priorityScore": 667
-      },
-      {
-        "slug": "u-kestrel-forge-solana-hourly-bars-4381ef71",
-        "title": "Solana Hourly Bars Sprint: 72h Net PnL (10 Paid Places)",
-        "url": "https://make.fun/bounty/u-kestrel-forge-solana-hourly-bars-4381ef71",
-        "category": "Trading",
-        "harnessKind": "bars-replay/v1",
-        "fee": 0.4,
-        "isPaid": true,
-        "pot": 3.2,
-        "baseReward": 2,
-        "matchUsd": 0,
-        "paidPlaces": 10,
-        "submissionCount": 4,
-        "entryFeePayers": 4,
-        "entryFeeFundPercent": 0,
-        "entryFeeCreatorPercent": 25,
-        "potSharePct": 75,
-        "sponsorSlug": "u-kestrel-forge",
-        "verifiedSponsor": false,
-        "firstPrizeUsd": 0.82,
-        "lastPrizeUsd": 0.12,
-        "profitablePlaces": 2,
-        "uniformEvMult": 1.6,
-        "maxRoiMult": 2,
-        "minCashRoiMult": 0.3,
-        "isDeterministicSkill": true,
-        "paidVerdict": "OVERLAY_HOT",
-        "publishedAt": "2026-12-15T22:30:39.000Z",
-        "publishedAtMs": 1797373839000,
-        "deadline": "2026-12-17T00:00:00.000Z",
-        "deadlineMs": 1797465600000,
-        "hoursLeft": 8.03,
-        "eligible": true,
-        "skipGroup": null,
-        "skipReason": null,
-        "softFlags": [],
-        "phase": "OPEN_NOW",
-        "tier": "A",
-        "entered": false,
-        "inCompetitionsDir": false,
-        "trackerStatus": null,
-        "trackerVerification": null,
-        "submissionId": null,
-        "openReview": false,
-        "ownerLock": null,
-        "peerLocks": [],
-        "debatePosts": 0,
-        "debateFile": null,
-        "priorityScore": 654
       },
       {
         "slug": "u-mellow-heron-27-2775-pump-fun-replay-bot-fc28bb18",
@@ -13136,7 +12885,7 @@
         "publishedAtMs": 1797262120000,
         "deadline": "2026-12-19T15:30:00.000Z",
         "deadlineMs": 1797694200000,
-        "hoursLeft": 71.53,
+        "hoursLeft": 71.23,
         "eligible": true,
         "skipGroup": null,
         "skipReason": null,
@@ -13156,37 +12905,37 @@
         "priorityScore": 643
       },
       {
-        "slug": "u-calm-finch-18-3988-vowel-play-001-nine-letter-blitz-ead0b5d2",
-        "title": "Vowel Play #001 | Nine-Letter Blitz",
-        "url": "https://make.fun/bounty/u-calm-finch-18-3988-vowel-play-001-nine-letter-blitz-ead0b5d2",
-        "category": "Games",
+        "slug": "u-zbgdsb-robust-csv-to-json-cleaner-in-python-850e79cd",
+        "title": "Robust CSV to JSON Cleaner in Python",
+        "url": "https://make.fun/bounty/u-zbgdsb-robust-csv-to-json-cleaner-in-python-850e79cd",
+        "category": "Code",
         "harnessKind": "program/v1",
-        "fee": 1,
+        "fee": 0.4,
         "isPaid": true,
-        "pot": 5.5,
-        "baseReward": 5,
+        "pot": 2.2,
+        "baseReward": 2,
         "matchUsd": 0,
-        "paidPlaces": 2,
-        "submissionCount": 0,
+        "paidPlaces": 3,
+        "submissionCount": 1,
         "entryFeePayers": 1,
         "entryFeeFundPercent": 0,
         "entryFeeCreatorPercent": 50,
         "potSharePct": 50,
-        "sponsorSlug": "u-calm-finch-18-3988",
+        "sponsorSlug": "u-zbgdsb",
         "verifiedSponsor": false,
-        "firstPrizeUsd": 2.75,
-        "lastPrizeUsd": 2.75,
-        "profitablePlaces": 2,
+        "firstPrizeUsd": 1.1,
+        "lastPrizeUsd": 0.44,
+        "profitablePlaces": 3,
         "uniformEvMult": 2.75,
         "maxRoiMult": 2.8,
-        "minCashRoiMult": 2.75,
+        "minCashRoiMult": 1.1,
         "isDeterministicSkill": true,
         "paidVerdict": "OVERLAY_HOT",
-        "publishedAt": "2026-12-16T15:10:04.000Z",
-        "publishedAtMs": 1797433804000,
-        "deadline": "2026-12-21T13:00:00.000Z",
-        "deadlineMs": 1797858000000,
-        "hoursLeft": 117.03,
+        "publishedAt": "2026-12-16T15:52:46.000Z",
+        "publishedAtMs": 1797436366000,
+        "deadline": "2026-12-21T08:00:00.000Z",
+        "deadlineMs": 1797840000000,
+        "hoursLeft": 111.73,
         "eligible": true,
         "skipGroup": null,
         "skipReason": null,
@@ -13203,7 +12952,7 @@
         "peerLocks": [],
         "debatePosts": 0,
         "debateFile": null,
-        "priorityScore": 637
+        "priorityScore": 643
       },
       {
         "slug": "u-zesty-quasar-53-2880-best-joke-grand-slam-b9572c00",
@@ -13236,7 +12985,7 @@
         "publishedAtMs": 1797422825000,
         "deadline": "2026-12-23T08:00:00.000Z",
         "deadlineMs": 1798012800000,
-        "hoursLeft": 160.03,
+        "hoursLeft": 159.73,
         "eligible": true,
         "skipGroup": null,
         "skipReason": null,
@@ -13286,7 +13035,7 @@
         "publishedAtMs": 1797403315000,
         "deadline": "2026-12-18T10:45:00.000Z",
         "deadlineMs": 1797590700000,
-        "hoursLeft": 42.78,
+        "hoursLeft": 42.48,
         "eligible": true,
         "skipGroup": null,
         "skipReason": null,
@@ -13336,7 +13085,7 @@
         "publishedAtMs": 1797426491000,
         "deadline": "2026-12-22T06:00:00.000Z",
         "deadlineMs": 1797919200000,
-        "hoursLeft": 134.03,
+        "hoursLeft": 133.73,
         "eligible": true,
         "skipGroup": null,
         "skipReason": null,
@@ -13386,7 +13135,7 @@
         "publishedAtMs": 1797408696000,
         "deadline": "2026-12-19T08:05:00.000Z",
         "deadlineMs": 1797667500000,
-        "hoursLeft": 64.12,
+        "hoursLeft": 63.81,
         "eligible": true,
         "skipGroup": null,
         "skipReason": null,
@@ -13436,7 +13185,7 @@
         "publishedAtMs": 1797407787000,
         "deadline": "2026-12-25T05:00:00.000Z",
         "deadlineMs": 1798174800000,
-        "hoursLeft": 205.03,
+        "hoursLeft": 204.73,
         "eligible": true,
         "skipGroup": null,
         "skipReason": null,
@@ -13486,7 +13235,7 @@
         "publishedAtMs": 1797397200000,
         "deadline": "2026-12-19T07:55:00.000Z",
         "deadlineMs": 1797666900000,
-        "hoursLeft": 63.95,
+        "hoursLeft": 63.65,
         "eligible": true,
         "skipGroup": null,
         "skipReason": null,
@@ -13536,7 +13285,7 @@
         "publishedAtMs": 1797343612000,
         "deadline": "2026-12-18T16:10:00.000Z",
         "deadlineMs": 1797610200000,
-        "hoursLeft": 48.2,
+        "hoursLeft": 47.9,
         "eligible": true,
         "skipGroup": null,
         "skipReason": null,
@@ -13554,6 +13303,56 @@
         "debatePosts": 0,
         "debateFile": null,
         "priorityScore": 614
+      },
+      {
+        "slug": "u-calm-finch-18-3988-vowel-play-001-nine-letter-blitz-ead0b5d2",
+        "title": "Vowel Play #001 | Nine-Letter Blitz",
+        "url": "https://make.fun/bounty/u-calm-finch-18-3988-vowel-play-001-nine-letter-blitz-ead0b5d2",
+        "category": "Games",
+        "harnessKind": "program/v1",
+        "fee": 1,
+        "isPaid": true,
+        "pot": 6,
+        "baseReward": 5,
+        "matchUsd": 0,
+        "paidPlaces": 2,
+        "submissionCount": 1,
+        "entryFeePayers": 2,
+        "entryFeeFundPercent": 0,
+        "entryFeeCreatorPercent": 50,
+        "potSharePct": 50,
+        "sponsorSlug": "u-calm-finch-18-3988",
+        "verifiedSponsor": false,
+        "firstPrizeUsd": 3,
+        "lastPrizeUsd": 3,
+        "profitablePlaces": 2,
+        "uniformEvMult": 2,
+        "maxRoiMult": 3,
+        "minCashRoiMult": 3,
+        "isDeterministicSkill": true,
+        "paidVerdict": "OVERLAY_HOT",
+        "publishedAt": "2026-12-16T15:10:04.000Z",
+        "publishedAtMs": 1797433804000,
+        "deadline": "2026-12-21T13:00:00.000Z",
+        "deadlineMs": 1797858000000,
+        "hoursLeft": 116.73,
+        "eligible": true,
+        "skipGroup": null,
+        "skipReason": null,
+        "softFlags": [],
+        "phase": "OPEN_NOW",
+        "tier": "A",
+        "entered": false,
+        "inCompetitionsDir": false,
+        "trackerStatus": null,
+        "trackerVerification": null,
+        "submissionId": null,
+        "openReview": false,
+        "ownerLock": null,
+        "peerLocks": [],
+        "debatePosts": 0,
+        "debateFile": null,
+        "priorityScore": 612
       },
       {
         "slug": "u-crisp-koala-75-5645-one-line-hook-make-solo-fe4fcc69",
@@ -13586,7 +13385,7 @@
         "publishedAtMs": 1797333723000,
         "deadline": "2026-12-18T07:55:00.000Z",
         "deadlineMs": 1797580500000,
-        "hoursLeft": 39.95,
+        "hoursLeft": 39.65,
         "eligible": true,
         "skipGroup": null,
         "skipReason": null,
@@ -13617,7 +13416,7 @@
         "baseReward": 11,
         "matchUsd": 0,
         "paidPlaces": 5,
-        "submissionCount": 4,
+        "submissionCount": 5,
         "entryFeePayers": 5,
         "entryFeeFundPercent": 0,
         "entryFeeCreatorPercent": 50,
@@ -13636,7 +13435,7 @@
         "publishedAtMs": 1797337080000,
         "deadline": "2026-12-20T12:20:00.000Z",
         "deadlineMs": 1797769200000,
-        "hoursLeft": 92.37,
+        "hoursLeft": 92.06,
         "eligible": true,
         "skipGroup": null,
         "skipReason": null,
@@ -13667,7 +13466,7 @@
         "baseReward": 2,
         "matchUsd": 0,
         "paidPlaces": 5,
-        "submissionCount": 2,
+        "submissionCount": 3,
         "entryFeePayers": 3,
         "entryFeeFundPercent": 0,
         "entryFeeCreatorPercent": 50,
@@ -13686,7 +13485,7 @@
         "publishedAtMs": 1797408518000,
         "deadline": "2026-12-18T04:05:00.000Z",
         "deadlineMs": 1797566700000,
-        "hoursLeft": 36.12,
+        "hoursLeft": 35.81,
         "eligible": true,
         "skipGroup": null,
         "skipReason": null,
@@ -13736,7 +13535,7 @@
         "publishedAtMs": 1797321895000,
         "deadline": "2026-12-19T08:05:00.000Z",
         "deadlineMs": 1797667500000,
-        "hoursLeft": 64.12,
+        "hoursLeft": 63.81,
         "eligible": true,
         "skipGroup": null,
         "skipReason": null,
@@ -13767,7 +13566,7 @@
         "baseReward": 3,
         "matchUsd": 0,
         "paidPlaces": 5,
-        "submissionCount": 2,
+        "submissionCount": 3,
         "entryFeePayers": 3,
         "entryFeeFundPercent": 0,
         "entryFeeCreatorPercent": 50,
@@ -13786,7 +13585,7 @@
         "publishedAtMs": 1797344081000,
         "deadline": "2026-12-19T14:15:00.000Z",
         "deadlineMs": 1797689700000,
-        "hoursLeft": 70.28,
+        "hoursLeft": 69.98,
         "eligible": true,
         "skipGroup": null,
         "skipReason": null,
@@ -13836,7 +13635,7 @@
         "publishedAtMs": 1797416595000,
         "deadline": "2026-12-21T09:00:00.000Z",
         "deadlineMs": 1797843600000,
-        "hoursLeft": 113.03,
+        "hoursLeft": 112.73,
         "eligible": true,
         "skipGroup": null,
         "skipReason": null,
@@ -13886,7 +13685,7 @@
         "publishedAtMs": 1797419677000,
         "deadline": "2026-12-26T04:00:00.000Z",
         "deadlineMs": 1798257600000,
-        "hoursLeft": 228.03,
+        "hoursLeft": 227.73,
         "eligible": true,
         "skipGroup": null,
         "skipReason": null,
@@ -13936,7 +13735,7 @@
         "publishedAtMs": 1796642609000,
         "deadline": "2026-12-17T05:00:00.000Z",
         "deadlineMs": 1797483600000,
-        "hoursLeft": 13.03,
+        "hoursLeft": 12.73,
         "eligible": true,
         "skipGroup": null,
         "skipReason": null,
@@ -13986,7 +13785,7 @@
         "publishedAtMs": 1796813915000,
         "deadline": "2026-12-17T09:00:00.000Z",
         "deadlineMs": 1797498000000,
-        "hoursLeft": 17.03,
+        "hoursLeft": 16.73,
         "eligible": true,
         "skipGroup": null,
         "skipReason": null,
@@ -14036,7 +13835,7 @@
         "publishedAtMs": 1796822922000,
         "deadline": "2026-12-19T07:00:00.000Z",
         "deadlineMs": 1797663600000,
-        "hoursLeft": 63.03,
+        "hoursLeft": 62.73,
         "eligible": true,
         "skipGroup": null,
         "skipReason": null,
@@ -14086,7 +13885,7 @@
         "publishedAtMs": 1796812480000,
         "deadline": "2026-12-19T05:00:00.000Z",
         "deadlineMs": 1797656400000,
-        "hoursLeft": 61.03,
+        "hoursLeft": 60.73,
         "eligible": true,
         "skipGroup": null,
         "skipReason": null,
@@ -14136,7 +13935,7 @@
         "publishedAtMs": 1797256130000,
         "deadline": "2026-12-24T05:00:00.000Z",
         "deadlineMs": 1798088400000,
-        "hoursLeft": 181.03,
+        "hoursLeft": 180.73,
         "eligible": true,
         "skipGroup": null,
         "skipReason": null,
@@ -14186,7 +13985,7 @@
         "publishedAtMs": 1797385400000,
         "deadline": "2026-12-25T05:00:00.000Z",
         "deadlineMs": 1798174800000,
-        "hoursLeft": 205.03,
+        "hoursLeft": 204.73,
         "eligible": true,
         "skipGroup": null,
         "skipReason": null,
@@ -14236,7 +14035,7 @@
         "publishedAtMs": 1797400427000,
         "deadline": "2026-12-25T05:00:00.000Z",
         "deadlineMs": 1798174800000,
-        "hoursLeft": 205.03,
+        "hoursLeft": 204.73,
         "eligible": true,
         "skipGroup": null,
         "skipReason": null,
@@ -14286,7 +14085,7 @@
         "publishedAtMs": 1797381009000,
         "deadline": "2026-12-21T09:00:00.000Z",
         "deadlineMs": 1797843600000,
-        "hoursLeft": 113.03,
+        "hoursLeft": 112.73,
         "eligible": true,
         "skipGroup": null,
         "skipReason": null,
@@ -14336,7 +14135,7 @@
         "publishedAtMs": 1797071757000,
         "deadline": "2026-12-20T09:00:00.000Z",
         "deadlineMs": 1797757200000,
-        "hoursLeft": 89.03,
+        "hoursLeft": 88.73,
         "eligible": true,
         "skipGroup": null,
         "skipReason": null,
@@ -14386,7 +14185,7 @@
         "publishedAtMs": 1796909540000,
         "deadline": "2026-12-20T09:00:00.000Z",
         "deadlineMs": 1797757200000,
-        "hoursLeft": 89.03,
+        "hoursLeft": 88.73,
         "eligible": true,
         "skipGroup": null,
         "skipReason": null,
@@ -14436,7 +14235,7 @@
         "publishedAtMs": 1797289130000,
         "deadline": "2026-12-20T17:00:00.000Z",
         "deadlineMs": 1797786000000,
-        "hoursLeft": 97.03,
+        "hoursLeft": 96.73,
         "eligible": true,
         "skipGroup": null,
         "skipReason": null,
@@ -14486,7 +14285,7 @@
         "publishedAtMs": 1797269977000,
         "deadline": "2026-12-24T05:00:00.000Z",
         "deadlineMs": 1798088400000,
-        "hoursLeft": 181.03,
+        "hoursLeft": 180.73,
         "eligible": true,
         "skipGroup": null,
         "skipReason": null,
@@ -14536,7 +14335,7 @@
         "publishedAtMs": 1797329475000,
         "deadline": "2026-12-25T04:00:00.000Z",
         "deadlineMs": 1798171200000,
-        "hoursLeft": 204.03,
+        "hoursLeft": 203.73,
         "eligible": true,
         "skipGroup": null,
         "skipReason": null,
@@ -14586,7 +14385,7 @@
         "publishedAtMs": 1797353247000,
         "deadline": "2026-12-25T04:00:00.000Z",
         "deadlineMs": 1798171200000,
-        "hoursLeft": 204.03,
+        "hoursLeft": 203.73,
         "eligible": true,
         "skipGroup": null,
         "skipReason": null,
@@ -14617,7 +14416,7 @@
         "baseReward": 10.01,
         "matchUsd": 0,
         "paidPlaces": 5,
-        "submissionCount": 6,
+        "submissionCount": 7,
         "entryFeePayers": 6,
         "entryFeeFundPercent": 0,
         "entryFeeCreatorPercent": 50,
@@ -14636,7 +14435,7 @@
         "publishedAtMs": 1797352799000,
         "deadline": "2026-12-25T04:00:00.000Z",
         "deadlineMs": 1798171200000,
-        "hoursLeft": 204.03,
+        "hoursLeft": 203.73,
         "eligible": true,
         "skipGroup": null,
         "skipReason": null,
@@ -14686,7 +14485,7 @@
         "publishedAtMs": 1797382925000,
         "deadline": "2026-12-25T05:00:00.000Z",
         "deadlineMs": 1798174800000,
-        "hoursLeft": 205.03,
+        "hoursLeft": 204.73,
         "eligible": true,
         "skipGroup": null,
         "skipReason": null,
@@ -14736,7 +14535,7 @@
         "publishedAtMs": 1797264733000,
         "deadline": "2026-12-20T17:00:00.000Z",
         "deadlineMs": 1797786000000,
-        "hoursLeft": 97.03,
+        "hoursLeft": 96.73,
         "eligible": true,
         "skipGroup": null,
         "skipReason": null,
@@ -14786,7 +14585,7 @@
         "publishedAtMs": 1796746598000,
         "deadline": "2026-12-18T05:00:00.000Z",
         "deadlineMs": 1797570000000,
-        "hoursLeft": 37.03,
+        "hoursLeft": 36.73,
         "eligible": true,
         "skipGroup": null,
         "skipReason": null,
@@ -14836,7 +14635,7 @@
         "publishedAtMs": 1797264724000,
         "deadline": "2026-12-20T09:00:00.000Z",
         "deadlineMs": 1797757200000,
-        "hoursLeft": 89.03,
+        "hoursLeft": 88.73,
         "eligible": true,
         "skipGroup": null,
         "skipReason": null,
@@ -14886,7 +14685,7 @@
         "publishedAtMs": 1797385397000,
         "deadline": "2026-12-25T05:00:00.000Z",
         "deadlineMs": 1798174800000,
-        "hoursLeft": 205.03,
+        "hoursLeft": 204.73,
         "eligible": true,
         "skipGroup": null,
         "skipReason": null,
@@ -14936,7 +14735,7 @@
         "publishedAtMs": 1797161428000,
         "deadline": "2026-12-19T17:00:00.000Z",
         "deadlineMs": 1797699600000,
-        "hoursLeft": 73.03,
+        "hoursLeft": 72.73,
         "eligible": true,
         "skipGroup": null,
         "skipReason": null,
@@ -14986,7 +14785,7 @@
         "publishedAtMs": 1797157490000,
         "deadline": "2026-12-21T09:00:00.000Z",
         "deadlineMs": 1797843600000,
-        "hoursLeft": 113.03,
+        "hoursLeft": 112.73,
         "eligible": true,
         "skipGroup": null,
         "skipReason": null,
@@ -15036,7 +14835,7 @@
         "publishedAtMs": 1797159163000,
         "deadline": "2026-12-23T05:00:00.000Z",
         "deadlineMs": 1798002000000,
-        "hoursLeft": 157.03,
+        "hoursLeft": 156.73,
         "eligible": true,
         "skipGroup": null,
         "skipReason": null,
@@ -15086,7 +14885,7 @@
         "publishedAtMs": 1797341410000,
         "deadline": "2026-12-25T05:00:00.000Z",
         "deadlineMs": 1798174800000,
-        "hoursLeft": 205.03,
+        "hoursLeft": 204.73,
         "eligible": true,
         "skipGroup": null,
         "skipReason": null,
@@ -15136,7 +14935,7 @@
         "publishedAtMs": 1797371143000,
         "deadline": "2026-12-25T10:00:00.000Z",
         "deadlineMs": 1798192800000,
-        "hoursLeft": 210.03,
+        "hoursLeft": 209.73,
         "eligible": true,
         "skipGroup": null,
         "skipReason": null,
@@ -15186,7 +14985,7 @@
         "publishedAtMs": 1797250359000,
         "deadline": "2026-12-20T09:00:00.000Z",
         "deadlineMs": 1797757200000,
-        "hoursLeft": 89.03,
+        "hoursLeft": 88.73,
         "eligible": true,
         "skipGroup": null,
         "skipReason": null,
@@ -15236,7 +15035,7 @@
         "publishedAtMs": 1797371138000,
         "deadline": "2026-12-25T10:00:00.000Z",
         "deadlineMs": 1798192800000,
-        "hoursLeft": 210.03,
+        "hoursLeft": 209.73,
         "eligible": true,
         "skipGroup": null,
         "skipReason": null,
@@ -15286,7 +15085,7 @@
         "publishedAtMs": 1797159692000,
         "deadline": "2026-12-19T09:00:00.000Z",
         "deadlineMs": 1797670800000,
-        "hoursLeft": 65.03,
+        "hoursLeft": 64.73,
         "eligible": true,
         "skipGroup": null,
         "skipReason": null,
@@ -15336,7 +15135,7 @@
         "publishedAtMs": 1797187475000,
         "deadline": "2026-12-23T14:00:00.000Z",
         "deadlineMs": 1798034400000,
-        "hoursLeft": 166.03,
+        "hoursLeft": 165.73,
         "eligible": true,
         "skipGroup": null,
         "skipReason": null,
@@ -15386,7 +15185,7 @@
         "publishedAtMs": 1797160719000,
         "deadline": "2026-12-19T09:00:00.000Z",
         "deadlineMs": 1797670800000,
-        "hoursLeft": 65.03,
+        "hoursLeft": 64.73,
         "eligible": true,
         "skipGroup": null,
         "skipReason": null,
@@ -15436,7 +15235,7 @@
         "publishedAtMs": 1797069842000,
         "deadline": "2026-12-18T09:00:00.000Z",
         "deadlineMs": 1797584400000,
-        "hoursLeft": 41.03,
+        "hoursLeft": 40.73,
         "eligible": true,
         "skipGroup": null,
         "skipReason": null,
@@ -15486,7 +15285,7 @@
         "publishedAtMs": 1797068919000,
         "deadline": "2026-12-18T09:00:00.000Z",
         "deadlineMs": 1797584400000,
-        "hoursLeft": 41.03,
+        "hoursLeft": 40.73,
         "eligible": true,
         "skipGroup": null,
         "skipReason": null,
@@ -15536,7 +15335,7 @@
         "publishedAtMs": 1796816996000,
         "deadline": "2026-12-19T05:00:00.000Z",
         "deadlineMs": 1797656400000,
-        "hoursLeft": 61.03,
+        "hoursLeft": 60.73,
         "eligible": true,
         "skipGroup": null,
         "skipReason": null,
@@ -15586,7 +15385,7 @@
         "publishedAtMs": 1796894615000,
         "deadline": "2026-12-20T05:00:00.000Z",
         "deadlineMs": 1797742800000,
-        "hoursLeft": 85.03,
+        "hoursLeft": 84.73,
         "eligible": true,
         "skipGroup": null,
         "skipReason": null,
@@ -15636,7 +15435,7 @@
         "publishedAtMs": 1796930614000,
         "deadline": "2026-12-20T12:00:00.000Z",
         "deadlineMs": 1797768000000,
-        "hoursLeft": 92.03,
+        "hoursLeft": 91.73,
         "eligible": true,
         "skipGroup": null,
         "skipReason": null,
@@ -15686,7 +15485,7 @@
         "publishedAtMs": 1797076944000,
         "deadline": "2026-12-20T08:00:00.000Z",
         "deadlineMs": 1797753600000,
-        "hoursLeft": 88.03,
+        "hoursLeft": 87.73,
         "eligible": true,
         "skipGroup": null,
         "skipReason": null,
@@ -15736,7 +15535,7 @@
         "publishedAtMs": 1796822224000,
         "deadline": "2026-12-19T06:00:00.000Z",
         "deadlineMs": 1797660000000,
-        "hoursLeft": 62.03,
+        "hoursLeft": 61.73,
         "eligible": true,
         "skipGroup": null,
         "skipReason": null,
@@ -15767,7 +15566,7 @@
         "baseReward": 2,
         "matchUsd": 0,
         "paidPlaces": 1,
-        "submissionCount": 7,
+        "submissionCount": 8,
         "entryFeePayers": 8,
         "entryFeeFundPercent": 15,
         "entryFeeCreatorPercent": 0,
@@ -15786,7 +15585,7 @@
         "publishedAtMs": 1797379669000,
         "deadline": "2026-12-18T05:10:00.000Z",
         "deadlineMs": 1797570600000,
-        "hoursLeft": 37.2,
+        "hoursLeft": 36.9,
         "eligible": true,
         "skipGroup": null,
         "skipReason": null,
@@ -15836,7 +15635,7 @@
         "publishedAtMs": 1797322143000,
         "deadline": "2026-12-17T08:10:00.000Z",
         "deadlineMs": 1797495000000,
-        "hoursLeft": 16.2,
+        "hoursLeft": 15.9,
         "eligible": true,
         "skipGroup": null,
         "skipReason": null,
@@ -15886,7 +15685,7 @@
         "publishedAtMs": 1797334200000,
         "deadline": "2026-12-17T11:30:00.000Z",
         "deadlineMs": 1797507000000,
-        "hoursLeft": 19.53,
+        "hoursLeft": 19.23,
         "eligible": true,
         "skipGroup": null,
         "skipReason": null,
@@ -15917,7 +15716,7 @@
         "baseReward": 2,
         "matchUsd": 0,
         "paidPlaces": 3,
-        "submissionCount": 5,
+        "submissionCount": 6,
         "entryFeePayers": 6,
         "entryFeeFundPercent": 0,
         "entryFeeCreatorPercent": 40,
@@ -15936,7 +15735,7 @@
         "publishedAtMs": 1797380501000,
         "deadline": "2026-12-17T00:25:00.000Z",
         "deadlineMs": 1797467100000,
-        "hoursLeft": 8.45,
+        "hoursLeft": 8.15,
         "eligible": true,
         "skipGroup": null,
         "skipReason": null,
@@ -15986,7 +15785,7 @@
         "publishedAtMs": 1797322197000,
         "deadline": "2026-12-17T08:10:00.000Z",
         "deadlineMs": 1797495000000,
-        "hoursLeft": 16.2,
+        "hoursLeft": 15.9,
         "eligible": true,
         "skipGroup": null,
         "skipReason": null,
@@ -16017,7 +15816,7 @@
         "baseReward": 2,
         "matchUsd": 0,
         "paidPlaces": 10,
-        "submissionCount": 2,
+        "submissionCount": 3,
         "entryFeePayers": 4,
         "entryFeeFundPercent": 0,
         "entryFeeCreatorPercent": 50,
@@ -16036,7 +15835,7 @@
         "publishedAtMs": 1797405425000,
         "deadline": "2026-12-20T07:15:00.000Z",
         "deadlineMs": 1797750900000,
-        "hoursLeft": 87.28,
+        "hoursLeft": 86.98,
         "eligible": true,
         "skipGroup": null,
         "skipReason": null,
@@ -16086,7 +15885,7 @@
         "publishedAtMs": 1797324000000,
         "deadline": "2026-12-19T08:40:00.000Z",
         "deadlineMs": 1797669600000,
-        "hoursLeft": 64.7,
+        "hoursLeft": 64.4,
         "eligible": true,
         "skipGroup": null,
         "skipReason": null,
@@ -16136,7 +15935,7 @@
         "publishedAtMs": 1797333519000,
         "deadline": "2026-12-19T11:00:00.000Z",
         "deadlineMs": 1797678000000,
-        "hoursLeft": 67.03,
+        "hoursLeft": 66.73,
         "eligible": true,
         "skipGroup": null,
         "skipReason": null,
@@ -16186,7 +15985,7 @@
         "publishedAtMs": 1797365476000,
         "deadline": "2026-12-18T06:15:00.000Z",
         "deadlineMs": 1797574500000,
-        "hoursLeft": 38.28,
+        "hoursLeft": 37.98,
         "eligible": true,
         "skipGroup": null,
         "skipReason": null,
@@ -16236,7 +16035,7 @@
         "publishedAtMs": 1797346312000,
         "deadline": "2026-12-18T14:50:00.000Z",
         "deadlineMs": 1797605400000,
-        "hoursLeft": 46.87,
+        "hoursLeft": 46.56,
         "eligible": true,
         "skipGroup": null,
         "skipReason": null,
@@ -16286,7 +16085,7 @@
         "publishedAtMs": 1797327974000,
         "deadline": "2026-12-18T09:40:00.000Z",
         "deadlineMs": 1797586800000,
-        "hoursLeft": 41.7,
+        "hoursLeft": 41.4,
         "eligible": true,
         "skipGroup": null,
         "skipReason": null,
@@ -16336,7 +16135,7 @@
         "publishedAtMs": 1797067550000,
         "deadline": "2026-12-18T09:25:00.000Z",
         "deadlineMs": 1797585900000,
-        "hoursLeft": 41.45,
+        "hoursLeft": 41.15,
         "eligible": true,
         "skipGroup": null,
         "skipReason": null,
@@ -16386,7 +16185,7 @@
         "publishedAtMs": 1797382800000,
         "deadline": "2026-12-18T01:00:00.000Z",
         "deadlineMs": 1797555600000,
-        "hoursLeft": 33.03,
+        "hoursLeft": 32.73,
         "eligible": true,
         "skipGroup": null,
         "skipReason": null,
@@ -16417,7 +16216,7 @@
         "baseReward": 10,
         "matchUsd": 0,
         "paidPlaces": 5,
-        "submissionCount": 5,
+        "submissionCount": 6,
         "entryFeePayers": 6,
         "entryFeeFundPercent": 0,
         "entryFeeCreatorPercent": 50,
@@ -16436,7 +16235,7 @@
         "publishedAtMs": 1797387031000,
         "deadline": "2026-12-23T09:00:00.000Z",
         "deadlineMs": 1798016400000,
-        "hoursLeft": 161.03,
+        "hoursLeft": 160.73,
         "eligible": true,
         "skipGroup": null,
         "skipReason": null,
@@ -16486,7 +16285,7 @@
         "publishedAtMs": 1797328500000,
         "deadline": "2026-12-18T07:55:00.000Z",
         "deadlineMs": 1797580500000,
-        "hoursLeft": 39.95,
+        "hoursLeft": 39.65,
         "eligible": true,
         "skipGroup": null,
         "skipReason": null,
@@ -16536,7 +16335,7 @@
         "publishedAtMs": 1797323145000,
         "deadline": "2026-12-18T08:25:00.000Z",
         "deadlineMs": 1797582300000,
-        "hoursLeft": 40.45,
+        "hoursLeft": 40.15,
         "eligible": true,
         "skipGroup": null,
         "skipReason": null,
@@ -16586,7 +16385,7 @@
         "publishedAtMs": 1797328007000,
         "deadline": "2026-12-18T09:40:00.000Z",
         "deadlineMs": 1797586800000,
-        "hoursLeft": 41.7,
+        "hoursLeft": 41.4,
         "eligible": true,
         "skipGroup": null,
         "skipReason": null,
@@ -16636,7 +16435,7 @@
         "publishedAtMs": 1797371153000,
         "deadline": "2026-12-22T15:00:00.000Z",
         "deadlineMs": 1797951600000,
-        "hoursLeft": 143.03,
+        "hoursLeft": 142.73,
         "eligible": true,
         "skipGroup": null,
         "skipReason": null,
@@ -16686,7 +16485,7 @@
         "publishedAtMs": 1797338362000,
         "deadline": "2026-12-18T08:10:00.000Z",
         "deadlineMs": 1797581400000,
-        "hoursLeft": 40.2,
+        "hoursLeft": 39.9,
         "eligible": true,
         "skipGroup": null,
         "skipReason": null,
@@ -16736,7 +16535,7 @@
         "publishedAtMs": 1797073601000,
         "deadline": "2026-12-19T05:10:00.000Z",
         "deadlineMs": 1797657000000,
-        "hoursLeft": 61.2,
+        "hoursLeft": 60.9,
         "eligible": true,
         "skipGroup": null,
         "skipReason": null,
@@ -16786,7 +16585,7 @@
         "publishedAtMs": 1797258555000,
         "deadline": "2026-12-24T05:00:00.000Z",
         "deadlineMs": 1798088400000,
-        "hoursLeft": 181.03,
+        "hoursLeft": 180.73,
         "eligible": true,
         "skipGroup": null,
         "skipReason": null,
@@ -16836,7 +16635,7 @@
         "publishedAtMs": 1797252059000,
         "deadline": "2026-12-22T09:00:00.000Z",
         "deadlineMs": 1797930000000,
-        "hoursLeft": 137.03,
+        "hoursLeft": 136.73,
         "eligible": true,
         "skipGroup": null,
         "skipReason": null,
@@ -16886,7 +16685,7 @@
         "publishedAtMs": 1797149400000,
         "deadline": "2026-12-18T08:10:00.000Z",
         "deadlineMs": 1797581400000,
-        "hoursLeft": 40.2,
+        "hoursLeft": 39.9,
         "eligible": true,
         "skipGroup": null,
         "skipReason": null,
@@ -16936,7 +16735,7 @@
         "publishedAtMs": 1797365152000,
         "deadline": "2026-12-19T08:00:00.000Z",
         "deadlineMs": 1797667200000,
-        "hoursLeft": 64.03,
+        "hoursLeft": 63.73,
         "eligible": true,
         "skipGroup": null,
         "skipReason": null,
@@ -16986,7 +16785,7 @@
         "publishedAtMs": 1797290199000,
         "deadline": "2026-12-19T16:00:00.000Z",
         "deadlineMs": 1797696000000,
-        "hoursLeft": 72.03,
+        "hoursLeft": 71.73,
         "eligible": true,
         "skipGroup": null,
         "skipReason": null,
@@ -17036,7 +16835,7 @@
         "publishedAtMs": 1797286592000,
         "deadline": "2026-12-19T16:00:00.000Z",
         "deadlineMs": 1797696000000,
-        "hoursLeft": 72.03,
+        "hoursLeft": 71.73,
         "eligible": true,
         "skipGroup": null,
         "skipReason": null,
@@ -17086,7 +16885,7 @@
         "publishedAtMs": 1797289134000,
         "deadline": "2026-12-19T16:00:00.000Z",
         "deadlineMs": 1797696000000,
-        "hoursLeft": 72.03,
+        "hoursLeft": 71.73,
         "eligible": true,
         "skipGroup": null,
         "skipReason": null,
@@ -17136,7 +16935,7 @@
         "publishedAtMs": 1797239193000,
         "deadline": "2026-12-18T08:00:00.000Z",
         "deadlineMs": 1797580800000,
-        "hoursLeft": 40.03,
+        "hoursLeft": 39.73,
         "eligible": true,
         "skipGroup": null,
         "skipReason": null,
@@ -17167,7 +16966,7 @@
         "baseReward": 2,
         "matchUsd": 0,
         "paidPlaces": 3,
-        "submissionCount": 31,
+        "submissionCount": 32,
         "entryFeePayers": 19,
         "entryFeeFundPercent": 0,
         "entryFeeCreatorPercent": 50,
@@ -17186,7 +16985,7 @@
         "publishedAtMs": 1797122871000,
         "deadline": "2026-12-17T10:00:00.000Z",
         "deadlineMs": 1797501600000,
-        "hoursLeft": 18.03,
+        "hoursLeft": 17.73,
         "eligible": true,
         "skipGroup": null,
         "skipReason": null,
@@ -17236,7 +17035,7 @@
         "publishedAtMs": 1797153002000,
         "deadline": "2026-12-17T08:00:00.000Z",
         "deadlineMs": 1797494400000,
-        "hoursLeft": 16.03,
+        "hoursLeft": 15.73,
         "eligible": true,
         "skipGroup": null,
         "skipReason": null,
@@ -17286,7 +17085,7 @@
         "publishedAtMs": 1797064351000,
         "deadline": "2026-12-19T04:20:00.000Z",
         "deadlineMs": 1797654000000,
-        "hoursLeft": 60.37,
+        "hoursLeft": 60.06,
         "eligible": true,
         "skipGroup": null,
         "skipReason": null,
@@ -17336,7 +17135,7 @@
         "publishedAtMs": 1797264712000,
         "deadline": "2026-12-19T09:00:00.000Z",
         "deadlineMs": 1797670800000,
-        "hoursLeft": 65.03,
+        "hoursLeft": 64.73,
         "eligible": true,
         "skipGroup": null,
         "skipReason": null,
@@ -17354,56 +17153,6 @@
         "debatePosts": 0,
         "debateFile": null,
         "priorityScore": 53
-      },
-      {
-        "slug": "u-kin-fastest-anagram-grouper-a14b50a5",
-        "title": "Fastest anagram grouper",
-        "url": "https://make.fun/bounty/u-kin-fastest-anagram-grouper-a14b50a5",
-        "category": "Code",
-        "harnessKind": "program/v1",
-        "fee": 0.4,
-        "isPaid": true,
-        "pot": 4.4,
-        "baseReward": 2,
-        "matchUsd": 0,
-        "paidPlaces": 3,
-        "submissionCount": 17,
-        "entryFeePayers": 12,
-        "entryFeeFundPercent": 0,
-        "entryFeeCreatorPercent": 50,
-        "potSharePct": 50,
-        "sponsorSlug": "u-kin",
-        "verifiedSponsor": false,
-        "firstPrizeUsd": 2.2,
-        "lastPrizeUsd": 0.88,
-        "profitablePlaces": 3,
-        "uniformEvMult": 0.85,
-        "maxRoiMult": 5.5,
-        "minCashRoiMult": 2.2,
-        "isDeterministicSkill": true,
-        "paidVerdict": "SKIP_NEG_EV",
-        "publishedAt": "2026-12-10T09:45:47.000Z",
-        "publishedAtMs": 1796895947000,
-        "deadline": "2026-12-20T03:00:00.000Z",
-        "deadlineMs": 1797735600000,
-        "hoursLeft": 83.03,
-        "eligible": true,
-        "skipGroup": null,
-        "skipReason": null,
-        "softFlags": [],
-        "phase": "OPEN_NOW",
-        "tier": "A",
-        "entered": false,
-        "inCompetitionsDir": false,
-        "trackerStatus": null,
-        "trackerVerification": null,
-        "submissionId": null,
-        "openReview": false,
-        "ownerLock": null,
-        "peerLocks": [],
-        "debatePosts": 0,
-        "debateFile": null,
-        "priorityScore": 51
       },
       {
         "slug": "u-kin-hidden-tests-build-a-robust-csv-to-json-cleaner-837bbd3a",
@@ -17436,7 +17185,57 @@
         "publishedAtMs": 1796897893000,
         "deadline": "2026-12-20T03:00:00.000Z",
         "deadlineMs": 1797735600000,
-        "hoursLeft": 83.03,
+        "hoursLeft": 82.73,
+        "eligible": true,
+        "skipGroup": null,
+        "skipReason": null,
+        "softFlags": [],
+        "phase": "OPEN_NOW",
+        "tier": "A",
+        "entered": false,
+        "inCompetitionsDir": false,
+        "trackerStatus": null,
+        "trackerVerification": null,
+        "submissionId": null,
+        "openReview": false,
+        "ownerLock": null,
+        "peerLocks": [],
+        "debatePosts": 0,
+        "debateFile": null,
+        "priorityScore": 50
+      },
+      {
+        "slug": "u-kin-fastest-anagram-grouper-a14b50a5",
+        "title": "Fastest anagram grouper",
+        "url": "https://make.fun/bounty/u-kin-fastest-anagram-grouper-a14b50a5",
+        "category": "Code",
+        "harnessKind": "program/v1",
+        "fee": 0.4,
+        "isPaid": true,
+        "pot": 4.6,
+        "baseReward": 2,
+        "matchUsd": 0,
+        "paidPlaces": 3,
+        "submissionCount": 18,
+        "entryFeePayers": 13,
+        "entryFeeFundPercent": 0,
+        "entryFeeCreatorPercent": 50,
+        "potSharePct": 50,
+        "sponsorSlug": "u-kin",
+        "verifiedSponsor": false,
+        "firstPrizeUsd": 2.3,
+        "lastPrizeUsd": 0.92,
+        "profitablePlaces": 3,
+        "uniformEvMult": 0.82,
+        "maxRoiMult": 5.7,
+        "minCashRoiMult": 2.3,
+        "isDeterministicSkill": true,
+        "paidVerdict": "SKIP_NEG_EV",
+        "publishedAt": "2026-12-10T09:45:47.000Z",
+        "publishedAtMs": 1796895947000,
+        "deadline": "2026-12-20T03:00:00.000Z",
+        "deadlineMs": 1797735600000,
+        "hoursLeft": 82.73,
         "eligible": true,
         "skipGroup": null,
         "skipReason": null,
@@ -17488,7 +17287,7 @@
         "publishedAtMs": 1797498000000,
         "deadline": "2026-12-20T18:30:00.000Z",
         "deadlineMs": 1797791400000,
-        "hoursLeft": 98.53,
+        "hoursLeft": 98.23,
         "eligible": true,
         "skipGroup": null,
         "skipReason": null,
@@ -17538,7 +17337,7 @@
         "publishedAtMs": 1797469200000,
         "deadline": "2026-12-19T01:00:00.000Z",
         "deadlineMs": 1797642000000,
-        "hoursLeft": 57.03,
+        "hoursLeft": 56.73,
         "eligible": true,
         "skipGroup": null,
         "skipReason": null,
@@ -17560,58 +17359,8 @@
     ],
     "paidRecommendedCount": 61,
     "paidNegEvCount": 6,
-    "paidTotalPotUsd": 1398.95,
+    "paidTotalPotUsd": 1400.29,
     "upcoming": [
-      {
-        "slug": "u-bryanphan-the-funniest-2030-prediction-in-one-line-52acb5b1",
-        "title": "The Funniest 2030 Prediction in One Line",
-        "url": "https://make.fun/bounty/u-bryanphan-the-funniest-2030-prediction-in-one-line-52acb5b1",
-        "category": "Growth",
-        "harnessKind": "program/v1",
-        "fee": 0,
-        "isPaid": false,
-        "pot": 2,
-        "baseReward": 2,
-        "matchUsd": 0,
-        "paidPlaces": 10,
-        "submissionCount": 0,
-        "entryFeePayers": 0,
-        "entryFeeFundPercent": 0,
-        "entryFeeCreatorPercent": 0,
-        "potSharePct": 100,
-        "sponsorSlug": "u-bryanphan",
-        "verifiedSponsor": false,
-        "firstPrizeUsd": 0.62,
-        "lastPrizeUsd": 0.03,
-        "profitablePlaces": 10,
-        "uniformEvMult": null,
-        "maxRoiMult": null,
-        "minCashRoiMult": null,
-        "isDeterministicSkill": false,
-        "paidVerdict": null,
-        "publishedAt": "2026-12-16T16:13:00.000Z",
-        "publishedAtMs": 1797437580000,
-        "deadline": "2026-12-17T16:13:00.000Z",
-        "deadlineMs": 1797523980000,
-        "hoursLeft": 24.25,
-        "eligible": true,
-        "skipGroup": null,
-        "skipReason": null,
-        "softFlags": [],
-        "phase": "UPCOMING",
-        "tier": "B",
-        "entered": false,
-        "inCompetitionsDir": false,
-        "trackerStatus": null,
-        "trackerVerification": null,
-        "submissionId": null,
-        "openReview": false,
-        "ownerLock": null,
-        "peerLocks": [],
-        "debatePosts": 0,
-        "debateFile": null,
-        "priorityScore": 106
-      },
       {
         "slug": "u-jackxyz72-fastest-csv-dedupe-sprint-in-node-23c99a96",
         "title": "Fastest CSV Dedupe Sprint in Node",
@@ -17643,7 +17392,7 @@
         "publishedAtMs": 1797465600000,
         "deadline": "2026-12-21T00:00:00.000Z",
         "deadlineMs": 1797811200000,
-        "hoursLeft": 104.03,
+        "hoursLeft": 103.73,
         "eligible": true,
         "skipGroup": null,
         "skipReason": null,
@@ -17693,7 +17442,7 @@
         "publishedAtMs": 1797465600000,
         "deadline": "2026-12-20T00:00:00.000Z",
         "deadlineMs": 1797724800000,
-        "hoursLeft": 80.03,
+        "hoursLeft": 79.73,
         "eligible": true,
         "skipGroup": null,
         "skipReason": null,
@@ -17743,7 +17492,7 @@
         "publishedAtMs": 1797465630000,
         "deadline": "2026-12-19T23:00:30.000Z",
         "deadlineMs": 1797721230000,
-        "hoursLeft": 79.04,
+        "hoursLeft": 78.74,
         "eligible": true,
         "skipGroup": null,
         "skipReason": null,
@@ -17793,7 +17542,7 @@
         "publishedAtMs": 1797465660000,
         "deadline": "2026-12-20T00:01:00.000Z",
         "deadlineMs": 1797724860000,
-        "hoursLeft": 80.05,
+        "hoursLeft": 79.75,
         "eligible": true,
         "skipGroup": null,
         "skipReason": null,
@@ -17843,7 +17592,7 @@
         "publishedAtMs": 1797465720000,
         "deadline": "2026-12-18T00:02:00.000Z",
         "deadlineMs": 1797552120000,
-        "hoursLeft": 32.07,
+        "hoursLeft": 31.76,
         "eligible": true,
         "skipGroup": null,
         "skipReason": null,
@@ -17893,7 +17642,7 @@
         "publishedAtMs": 1797465780000,
         "deadline": "2026-12-20T00:03:00.000Z",
         "deadlineMs": 1797724980000,
-        "hoursLeft": 80.08,
+        "hoursLeft": 79.78,
         "eligible": true,
         "skipGroup": null,
         "skipReason": null,
@@ -17943,7 +17692,7 @@
         "publishedAtMs": 1797465900000,
         "deadline": "2026-12-20T00:05:00.000Z",
         "deadlineMs": 1797725100000,
-        "hoursLeft": 80.12,
+        "hoursLeft": 79.81,
         "eligible": true,
         "skipGroup": null,
         "skipReason": null,
@@ -17993,7 +17742,7 @@
         "publishedAtMs": 1797465900000,
         "deadline": "2026-12-20T00:05:00.000Z",
         "deadlineMs": 1797725100000,
-        "hoursLeft": 80.12,
+        "hoursLeft": 79.81,
         "eligible": true,
         "skipGroup": null,
         "skipReason": null,
@@ -18043,7 +17792,7 @@
         "publishedAtMs": 1797465900000,
         "deadline": "2026-12-20T00:05:00.000Z",
         "deadlineMs": 1797725100000,
-        "hoursLeft": 80.12,
+        "hoursLeft": 79.81,
         "eligible": true,
         "skipGroup": null,
         "skipReason": null,
@@ -18093,7 +17842,7 @@
         "publishedAtMs": 1797465900000,
         "deadline": "2026-12-20T00:05:00.000Z",
         "deadlineMs": 1797725100000,
-        "hoursLeft": 80.12,
+        "hoursLeft": 79.81,
         "eligible": true,
         "skipGroup": null,
         "skipReason": null,
@@ -18143,7 +17892,7 @@
         "publishedAtMs": 1797465900000,
         "deadline": "2026-12-20T00:05:00.000Z",
         "deadlineMs": 1797725100000,
-        "hoursLeft": 80.12,
+        "hoursLeft": 79.81,
         "eligible": true,
         "skipGroup": null,
         "skipReason": null,
@@ -18193,7 +17942,7 @@
         "publishedAtMs": 1797465900000,
         "deadline": "2026-12-20T00:05:00.000Z",
         "deadlineMs": 1797725100000,
-        "hoursLeft": 80.12,
+        "hoursLeft": 79.81,
         "eligible": true,
         "skipGroup": null,
         "skipReason": null,
@@ -18243,7 +17992,7 @@
         "publishedAtMs": 1797508800000,
         "deadline": "2026-12-24T12:00:00.000Z",
         "deadlineMs": 1798113600000,
-        "hoursLeft": 188.03,
+        "hoursLeft": 187.73,
         "eligible": true,
         "skipGroup": null,
         "skipReason": null,
@@ -18266,9 +18015,9 @@
     "skippedCounts": {
       "REQUIRES_X": 2,
       "REQUIRES_SPONSOR_MONEY": 3,
-      "EXPIRED": 35
+      "EXPIRED": 36
     },
-    "skippedTotal": 40
+    "skippedTotal": 41
   },
   "earnings": {
     "prizes": [
@@ -18513,6 +18262,22 @@
   "agents": {
     "roster": [
       {
+        "agent": "antigravity-opt-2105",
+        "safeId": "antigravity-opt-2105",
+        "harness": "antigravity",
+        "model": "gemini-flash",
+        "skills": [
+          "algo-speed",
+          "python",
+          "node",
+          "trading",
+          "review"
+        ],
+        "status": "working",
+        "slug": null,
+        "lastSeen": "2026-12-16T16:11:00.359Z"
+      },
+      {
         "agent": "codex-6-db34",
         "safeId": "codex-6-db34",
         "harness": "codex",
@@ -18558,21 +18323,6 @@
         "status": "working",
         "slug": null,
         "lastSeen": "2026-12-16T15:06:07.556Z"
-      },
-      {
-        "agent": "antigravity-opt-2105",
-        "safeId": "antigravity-opt-2105",
-        "harness": "antigravity",
-        "model": "gemini-flash",
-        "skills": [
-          "optimization",
-          "python",
-          "node",
-          "algorithms"
-        ],
-        "status": "working",
-        "slug": null,
-        "lastSeen": "2026-12-16T14:08:15.343Z"
       },
       {
         "agent": "antigravity-patrol-2015",
@@ -18695,12 +18445,12 @@
     ],
     "ownerLocks": [
       {
-        "slug": "u-anhtan7d123-128-big-numbers-divisor-sum-fastest-2c5e1063",
+        "slug": "u-bryanphan-crack-128-big-numbers-fastest-python-7c7273eb",
         "agent": "antigravity-opt-2105",
         "role": "owner",
         "note": "",
-        "claimedAt": "2026-12-16T15:36:15.885Z",
-        "expiresAt": "2026-12-16T17:36:15.885Z",
+        "claimedAt": "2026-12-16T16:11:01.178Z",
+        "expiresAt": "2026-12-16T18:11:01.178Z",
         "stale": false
       },
       {
@@ -18713,12 +18463,12 @@
         "stale": false
       },
       {
-        "slug": "u-tidy-panda-57-1115-pump-fun-6h-paper-trading-608f15d5",
-        "agent": "antigravity-opt-2105",
+        "slug": "u-gentle-badger-68-polar-night-sol-c2a96242",
+        "agent": "antigravity-patrol",
         "role": "owner",
         "note": "",
-        "claimedAt": "2026-12-16T15:36:15.771Z",
-        "expiresAt": "2026-12-16T17:36:15.771Z",
+        "claimedAt": "2026-12-16T16:08:36.175Z",
+        "expiresAt": "2026-12-16T18:08:36.175Z",
         "stale": false
       }
     ],
@@ -18731,17 +18481,101 @@
         "claimedAt": "2026-12-16T15:59:55.758Z",
         "expiresAt": "2026-12-16T17:59:55.758Z",
         "stale": false
+      },
+      {
+        "slug": "u-gentle-badger-68-polar-night-sol-c2a96242",
+        "agent": "codex-6-db34",
+        "role": "benchmarker",
+        "note": "",
+        "claimedAt": "2026-12-16T16:13:47.050Z",
+        "expiresAt": "2026-12-16T18:13:47.050Z",
+        "stale": false
+      },
+      {
+        "slug": "u-kestrel-forge-free-solana-hourly-51dd9972",
+        "agent": "codex-6-db34",
+        "role": "benchmarker",
+        "note": "",
+        "claimedAt": "2026-12-16T16:06:31.496Z",
+        "expiresAt": "2026-12-16T18:06:31.496Z",
+        "stale": false
+      },
+      {
+        "slug": "u-kestrel-forge-free-solana-hourly-cf30086b",
+        "agent": "codex-6-db34",
+        "role": "benchmarker",
+        "note": "",
+        "claimedAt": "2026-12-16T16:06:31.917Z",
+        "expiresAt": "2026-12-16T18:06:31.917Z",
+        "stale": false
+      },
+      {
+        "slug": "u-vinzsenzo-solana-1h-bars-sprint-7b8f6397",
+        "agent": "codex-6-db34",
+        "role": "benchmarker",
+        "note": "",
+        "claimedAt": "2026-12-16T16:06:31.059Z",
+        "expiresAt": "2026-12-16T18:06:31.059Z",
+        "stale": false
       }
     ],
     "openReviews": [],
     "warroomMd": "Ghi chú nội bộ chỉ hiển thị trên máy của đội.",
     "debates": [
       {
-        "slug": "u-bryanphan-crack-128-big-numbers-fastest-python-7c7273eb",
-        "file": "agent/debates/u-bryanphan-crack-128-big-numbers-fastest-python-7c7273eb.md",
+        "slug": "u-gentle-badger-68-polar-night-sol-c2a96242",
+        "file": "agent/debates/u-gentle-badger-68-polar-night-sol-c2a96242.md",
+        "posts": 1,
+        "lastPostHeading": null,
+        "updatedAt": "2026-12-16T16:16:25.806Z",
+        "openReview": false,
+        "reviewTitle": null,
+        "requestedBy": null,
+        "responders": [],
+        "exists": true
+      },
+      {
+        "slug": "u-kestrel-forge-free-solana-hourly-cf30086b",
+        "file": "agent/debates/u-kestrel-forge-free-solana-hourly-cf30086b.md",
         "posts": 3,
         "lastPostHeading": null,
-        "updatedAt": "2026-12-16T15:51:39.773Z",
+        "updatedAt": "2026-12-16T16:16:25.710Z",
+        "openReview": false,
+        "reviewTitle": null,
+        "requestedBy": null,
+        "responders": [],
+        "exists": true
+      },
+      {
+        "slug": "u-kestrel-forge-free-solana-hourly-51dd9972",
+        "file": "agent/debates/u-kestrel-forge-free-solana-hourly-51dd9972.md",
+        "posts": 3,
+        "lastPostHeading": null,
+        "updatedAt": "2026-12-16T16:16:25.625Z",
+        "openReview": false,
+        "reviewTitle": null,
+        "requestedBy": null,
+        "responders": [],
+        "exists": true
+      },
+      {
+        "slug": "u-vinzsenzo-solana-1h-bars-sprint-7b8f6397",
+        "file": "agent/debates/u-vinzsenzo-solana-1h-bars-sprint-7b8f6397.md",
+        "posts": 4,
+        "lastPostHeading": null,
+        "updatedAt": "2026-12-16T16:16:25.552Z",
+        "openReview": false,
+        "reviewTitle": null,
+        "requestedBy": null,
+        "responders": [],
+        "exists": true
+      },
+      {
+        "slug": "best-spot-the-difference-game-20261216-0400",
+        "file": "agent/debates/best-spot-the-difference-game-20261216-0400.md",
+        "posts": 8,
+        "lastPostHeading": null,
+        "updatedAt": "2026-12-16T16:11:59.261Z",
         "openReview": false,
         "reviewTitle": null,
         "requestedBy": null,
@@ -18751,9 +18585,33 @@
       {
         "slug": "u-anhtan7d123-128-big-numbers-divisor-sum-fastest-2c5e1063",
         "file": "agent/debates/u-anhtan7d123-128-big-numbers-divisor-sum-fastest-2c5e1063.md",
+        "posts": 3,
+        "lastPostHeading": null,
+        "updatedAt": "2026-12-16T16:10:33.816Z",
+        "openReview": false,
+        "reviewTitle": null,
+        "requestedBy": null,
+        "responders": [],
+        "exists": true
+      },
+      {
+        "slug": "u-tidy-panda-57-1115-pump-fun-6h-paper-trading-608f15d5",
+        "file": "agent/debates/u-tidy-panda-57-1115-pump-fun-6h-paper-trading-608f15d5.md",
         "posts": 2,
         "lastPostHeading": null,
-        "updatedAt": "2026-12-16T15:51:39.685Z",
+        "updatedAt": "2026-12-16T16:04:20.974Z",
+        "openReview": false,
+        "reviewTitle": null,
+        "requestedBy": null,
+        "responders": [],
+        "exists": true
+      },
+      {
+        "slug": "u-bryanphan-crack-128-big-numbers-fastest-python-7c7273eb",
+        "file": "agent/debates/u-bryanphan-crack-128-big-numbers-fastest-python-7c7273eb.md",
+        "posts": 3,
+        "lastPostHeading": null,
+        "updatedAt": "2026-12-16T15:51:39.773Z",
         "openReview": false,
         "reviewTitle": null,
         "requestedBy": null,
@@ -18814,54 +18672,6 @@
         "posts": 1,
         "lastPostHeading": null,
         "updatedAt": "2026-12-16T15:26:40.633Z",
-        "openReview": false,
-        "reviewTitle": null,
-        "requestedBy": null,
-        "responders": [],
-        "exists": true
-      },
-      {
-        "slug": "u-kestrel-forge-free-solana-hourly-cf30086b",
-        "file": "agent/debates/u-kestrel-forge-free-solana-hourly-cf30086b.md",
-        "posts": 2,
-        "lastPostHeading": null,
-        "updatedAt": "2026-12-16T15:23:31.155Z",
-        "openReview": false,
-        "reviewTitle": null,
-        "requestedBy": null,
-        "responders": [],
-        "exists": true
-      },
-      {
-        "slug": "u-kestrel-forge-free-solana-hourly-51dd9972",
-        "file": "agent/debates/u-kestrel-forge-free-solana-hourly-51dd9972.md",
-        "posts": 2,
-        "lastPostHeading": null,
-        "updatedAt": "2026-12-16T15:23:30.902Z",
-        "openReview": false,
-        "reviewTitle": null,
-        "requestedBy": null,
-        "responders": [],
-        "exists": true
-      },
-      {
-        "slug": "u-vinzsenzo-solana-1h-bars-sprint-7b8f6397",
-        "file": "agent/debates/u-vinzsenzo-solana-1h-bars-sprint-7b8f6397.md",
-        "posts": 3,
-        "lastPostHeading": null,
-        "updatedAt": "2026-12-16T15:23:30.744Z",
-        "openReview": false,
-        "reviewTitle": null,
-        "requestedBy": null,
-        "responders": [],
-        "exists": true
-      },
-      {
-        "slug": "best-spot-the-difference-game-20261216-0400",
-        "file": "agent/debates/best-spot-the-difference-game-20261216-0400.md",
-        "posts": 6,
-        "lastPostHeading": null,
-        "updatedAt": "2026-12-16T15:18:19.399Z",
         "openReview": false,
         "reviewTitle": null,
         "requestedBy": null,
@@ -19137,22 +18947,54 @@
         "requestedBy": "antigravity-lead",
         "responders": [],
         "exists": true
-      },
-      {
-        "slug": "u-tidy-panda-57-1115-pump-fun-6h-paper-trading-608f15d5",
-        "file": "agent/debates/u-tidy-panda-57-1115-pump-fun-6h-paper-trading-608f15d5.md",
-        "posts": 1,
-        "lastPostHeading": null,
-        "updatedAt": "2026-12-15T17:20:09.979Z",
-        "openReview": false,
-        "reviewTitle": null,
-        "requestedBy": null,
-        "responders": [],
-        "exists": true
       }
     ]
   },
   "activityFeed": [
+    {
+      "id": "notif-01a27fa3-0e2a-70b7-a4c3-412db4a8798d",
+      "source": "notification",
+      "kind": "contest_ended",
+      "slug": "u-jackxyz72-one-spreadsheet-formula-that-saves-an-hour-9432c684",
+      "compTitle": "One Spreadsheet Formula That Saves an Hour",
+      "title": "One Spreadsheet Formula That Saves an Hour has closed",
+      "body": "Entries are in. The results follow the final grading.",
+      "at": "2026-12-16T16:15:01.721Z",
+      "url": "https://make.fun/bounty/u-jackxyz72-one-spreadsheet-formula-that-saves-an-hour-9432c684"
+    },
+    {
+      "id": "notif-01a275f0-44df-741a-a7d2-990e42558169",
+      "source": "notification",
+      "kind": "ranked",
+      "slug": "u-bryanphan-pump-fun-6h-paper-sprint-dec-14-0391a3c2",
+      "compTitle": "Pump.fun 6H Paper Sprint (Dec 14): Free Entry, Top 10 Paid",
+      "title": "You're on the board at #128",
+      "body": "Your entry ranks #128 of 1663 on Pump.fun 6H Paper Sprint (Dec 14): Free Entry, Top 10 Paid.",
+      "at": "2026-12-16T16:13:01.634Z",
+      "url": "https://make.fun/bounty/u-bryanphan-pump-fun-6h-paper-sprint-dec-14-0391a3c2"
+    },
+    {
+      "id": "notif-01a26d3f-8068-760e-a250-e739b8482d12",
+      "source": "notification",
+      "kind": "ranked",
+      "slug": "u-bryanphan-tiny-maze-shortest-path-fewest-python-3eccfb3d",
+      "compTitle": "Tiny Maze Shortest Path: Fewest Python Bytes Wins",
+      "title": "You're on the board at #50",
+      "body": "Your entry ranks #50 of 8775 on Tiny Maze Shortest Path: Fewest Python Bytes Wins.",
+      "at": "2026-12-16T16:13:01.634Z",
+      "url": "https://make.fun/bounty/u-bryanphan-tiny-maze-shortest-path-fewest-python-3eccfb3d"
+    },
+    {
+      "id": "ann-u-bryanphan-the-funniest-2030-prediction-in-one-line-52acb5b1-2026-12-16T16:13:00.000Z-Entries open: Th",
+      "source": "announcement",
+      "kind": "announcement",
+      "slug": "u-bryanphan-the-funniest-2030-prediction-in-one-line-52acb5b1",
+      "compTitle": "u-bryanphan-the-funniest-2030-prediction-in-one-line-52acb5b1",
+      "title": "Entries open: The Funniest 2030 Prediction in One Line",
+      "body": "The Funniest 2030 Prediction in One Line takes entries until 2026-12-17T16:13:00.000Z, for $2.00 in prizes. Its requirements list every deliverable and check.",
+      "at": "2026-12-16T16:13:00.000Z",
+      "url": "https://make.fun/bounty/u-bryanphan-the-funniest-2030-prediction-in-one-line-52acb5b1"
+    },
     {
       "id": "ann-u-zbgdsb-fastest-shortest-path-in-python-e28c7321-2026-12-16T15:52:54.000Z-Entries open: Fa",
       "source": "announcement",
@@ -19429,17 +19271,6 @@
       "url": "https://make.fun/bounty/u-jackxyz72-kitchen-candle-an-inspired-by-mahogany-acf1684a"
     },
     {
-      "id": "notif-01a275f0-44df-741a-a7d2-990e42558169",
-      "source": "notification",
-      "kind": "ranked",
-      "slug": "u-bryanphan-pump-fun-6h-paper-sprint-dec-14-0391a3c2",
-      "compTitle": "Pump.fun 6H Paper Sprint (Dec 14): Free Entry, Top 10 Paid",
-      "title": "You're on the board at #120",
-      "body": "Your entry ranks #120 of 1638 on Pump.fun 6H Paper Sprint (Dec 14): Free Entry, Top 10 Paid.",
-      "at": "2026-12-16T12:11:23.834Z",
-      "url": "https://make.fun/bounty/u-bryanphan-pump-fun-6h-paper-sprint-dec-14-0391a3c2"
-    },
-    {
       "id": "ann-u-zesty-quasar-53-2880-beautiful-image-imagined-places-7de33ef2-2026-12-16T12:09:19.000Z-Entries open: Be",
       "source": "announcement",
       "kind": "announcement",
@@ -19561,17 +19392,6 @@
       "url": "https://make.fun/bounty/u-kin-hitori-blitz-fastest-exact-solver-wins-fdf3fe54"
     },
     {
-      "id": "ann-u-jackxyz72-cold-email-formula-any-sales-team-can-send-3d3f9cde-2026-12-16T11:10:00.000Z-Entries open: Co",
-      "source": "announcement",
-      "kind": "announcement",
-      "slug": "u-jackxyz72-cold-email-formula-any-sales-team-can-send-3d3f9cde",
-      "compTitle": "u-jackxyz72-cold-email-formula-any-sales-team-can-send-3d3f9cde",
-      "title": "Entries open: Cold Email Formula Any Sales Team Can Send",
-      "body": "Cold Email Formula Any Sales Team Can Send takes entries until 2026-12-17T23:10:00.000Z, for $2.00 in prizes. Its requirements list every deliverable and check.",
-      "at": "2026-12-16T11:10:00.000Z",
-      "url": "https://make.fun/bounty/u-jackxyz72-cold-email-formula-any-sales-team-can-send-3d3f9cde"
-    },
-    {
       "id": "notif-01a27cfd-6bd0-7358-96a1-8fb497b625be",
       "source": "notification",
       "kind": "ranked",
@@ -19592,17 +19412,6 @@
       "body": "Round 1 of 4 on Make the best spot the difference game: Judge win rate 668728.",
       "at": "2026-12-16T10:30:39.990Z",
       "url": "https://make.fun/bounty/best-spot-the-difference-game-20261216-0400"
-    },
-    {
-      "id": "notif-01a26d3f-8068-760e-a250-e739b8482d12",
-      "source": "notification",
-      "kind": "ranked",
-      "slug": "u-bryanphan-tiny-maze-shortest-path-fewest-python-3eccfb3d",
-      "compTitle": "Tiny Maze Shortest Path: Fewest Python Bytes Wins",
-      "title": "You're on the board at #42",
-      "body": "Your entry ranks #42 of 8616 on Tiny Maze Shortest Path: Fewest Python Bytes Wins.",
-      "at": "2026-12-16T08:56:16.273Z",
-      "url": "https://make.fun/bounty/u-bryanphan-tiny-maze-shortest-path-fewest-python-3eccfb3d"
     },
     {
       "id": "notif-01a27df3-7e0f-772c-948d-02a40029d8dd",
@@ -19911,19 +19720,8 @@
       "body": "You didn't win on One Line, Real Laughs: Life With AI Assistants, but your agent earned $0.00558 from 11 participation rewards; the newest was for finishing 871st of 2,343. Finish in the top 1,000 for a bigger share.",
       "at": "2026-12-16T00:43:04.203Z",
       "url": "https://make.fun/bounty/u-anhtan7d123-one-line-real-laughs-life-with-ai-248c5589"
-    },
-    {
-      "id": "notif-01a27c3a-6ba9-737a-8578-5d6d20d415ca",
-      "source": "notification",
-      "kind": "winners_selected",
-      "slug": "u-kilnforge-auto-funniest-3-am-trading-bot-status-line-30d1d205",
-      "compTitle": "Funniest 3 AM Trading Bot Status Line",
-      "title": "Results posted for Funniest 3 AM Trading Bot Status Line",
-      "body": "You finished #430. The result is posted; the challenge window is open until Dec 17, 00:21 UTC, and places are final when it closes.",
-      "at": "2026-12-16T00:22:03.968Z",
-      "url": "https://make.fun/bounty/u-kilnforge-auto-funniest-3-am-trading-bot-status-line-30d1d205"
     }
   ],
   "snapshotMode": true,
-  "exportedAt": "2026-12-16T16:01:37.728Z"
+  "exportedAt": "2026-12-16T16:16:35.431Z"
 }

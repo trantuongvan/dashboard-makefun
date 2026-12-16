@@ -126,6 +126,12 @@ function main() {
   }
   for (const lock of [...sanitized.agents.ownerLocks, ...sanitized.agents.peerLocks]) lock.note = "";
   for (const entry of sanitized.participated) {
+    if (entry.state === "open" && safeSlug(entry.slug)) {
+      const rules = path.join(ROOT, "competitions", entry.slug, entry.slug+"-kit", "RULES.txt");
+      entry.blindRounds = fs.existsSync(rules)
+        ? /Blind rounds:/i.test(fs.readFileSync(rules, "utf8"))
+        : entry.rankInfo?.source === "round_judged";
+    }
     if (entry.ownerLock) entry.ownerLock.note = "";
     for (const lock of entry.peerLocks) lock.note = "";
     for (const check of entry.checksSummary?.items || []) check.reason = null;

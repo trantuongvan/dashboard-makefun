@@ -201,6 +201,7 @@
   }
 
   function stateBadgeHtml(item) {
+    if (open(item) && item.stage === "local") return '<span class="badge badge-amber">Chưa nộp</span>';
     if (item.state === "won") return `<span class="badge badge-emerald">${icon("trophy", 12)}<span>Đạt giải</span></span>`;
     if (open(item)) return `<span class="badge badge-info">${icon("dot", 10)}<span>Đang mở</span></span>`;
     if (item.state === "challenge") return `<span class="badge badge-amber">${icon("clock", 12)}<span>Chờ challenge</span></span>`;
@@ -247,6 +248,12 @@
     if (r.round) return "Vòng "+r.round+(r.roundOf ? "/"+r.roundOf : "");
     return "Đã ghi nhận";
   }
+  function roundLabel(item) {
+    const r = item.schedule;
+    if (r?.judging) return "Đang chấm vòng "+r.judging;
+    if (r?.judged > (item.rankInfo?.round || 0)) return "Đã chấm vòng "+r.judged;
+    return "";
+  }
   function remaining(ms) {
     const minutes = Math.max(1, Math.ceil((ms-Date.now())/60000));
     if (minutes < 60) return minutes+" phút";
@@ -271,7 +278,9 @@
     $("kpiPrize").textContent = fmtUsd(k.prizesWonUsd);
     $("kpiPrizeSub").textContent = k.prizesWonCount+" giải"+(k.claimableCount ? " · "+fmtUsd(k.claimableUsd)+" chờ nhận" : " đã thanh toán");
     $("kpiActiveCount").innerHTML = active.length+'<small> / '+d.participated.length+'</small>';
+    const preparing = active.filter(x=>x.stage==="local").length;
     $("kpiActiveSub").textContent = "Tổng quỹ "+fmtUsd(active.reduce((s,x)=>s+Number(x.potUsd||0),0));
+    $("viewActive").title = active.length+" giải đang mở · "+preparing+" chưa nộp";
     $("activeBar").style.width = 100*active.length/(d.participated.length || 1)+"%";
     $("kpiBestRank").textContent = best ? "#"+number(best.rankInfo.rank) : "—";
     $("kpiBestRankSub").textContent = best?.title || "Chưa có hạng";
@@ -310,8 +319,9 @@
   }
   function renderRow(x) {
     const rank = x.rankInfo;
-    const label = x.state === "won" ? "Đạt giải" : open(x) ? (urgent(x) ? "Sắp đóng" : "Đang mở") : x.state === "challenge" ? "Chờ kết quả" : "Đã đóng";
-    const tone = x.state === "won" ? "win" : open(x) ? (urgent(x) ? "soon" : "live") : "closed";
+    const draft = open(x) && x.stage === "local";
+    const label = draft ? "Chưa nộp" : x.state === "won" ? "Đạt giải" : open(x) ? (urgent(x) ? "Sắp đóng" : "Đang mở") : x.state === "challenge" ? "Chờ kết quả" : "Đã đóng";
+    const tone = x.state === "won" ? "win" : open(x) ? (urgent(x) || draft ? "soon" : "live") : "closed";
     const delta = gap(x);
     const distance = x.state==="won" ? (rank?.prizeUsd ? "+"+fmtUsd(rank.prizeUsd) : "Đạt giải") :
       !isFinite(delta) ? "" : delta === 0 ? "Trong top" : (open(x) ? "Cách " : "Thiếu ")+number(delta)+" hạng";
@@ -328,6 +338,7 @@
       <td data-label="Xếp hạng" title="${esc(rank?.updatedAt ? fmtIct(rank.updatedAt) : "")}">
         ${ranked(x) ? '<b class="standing">#'+number(rank.rank)+'</b>'+(rank.fieldSize ? '<span class="field"> / '+number(rank.fieldSize)+'</span>' : '') : "—"}
         <small>${esc(rankSource(x))}</small>
+        ${roundLabel(x) ? '<small class="round-state">'+esc(roundLabel(x))+'</small>' : ""}
       </td>
       <td data-label="Mốc thưởng"><b>${x.paidPlaces ? "Top "+x.paidPlaces : "—"}</b><small class="${delta===0 ? "good" : ""}">${distance}</small></td>
       <td data-label="Hạn chót (ICT)"><b class="${urgent(x) ? "soon" : ""}">${open(x)&&x.deadlineMs ? remaining(x.deadlineMs) : label}</b>
@@ -783,11 +794,21 @@
   const verified = new Map();
   async function updateStanding(item, target) {
     const saved = () => item.rankInfo?.updatedAt ? " · Bản lưu "+fmtIct(item.rankInfo.updatedAt) : "";
-    target.textContent = "Đang kiểm tra bảng thử nghiệm…";
+    target.textContent = item.blindRounds ? "Đang kiểm tra lịch chấm…" : "Đang kiểm tra bảng thử nghiệm…";
     try {
       const res = await fetch("/api/standing?slug="+encodeURIComponent(item.slug));
       if (!res.ok) throw Error();
       const data = await res.json();
+      if (data.status === "rounds") {
+        if (!target.isConnected) return;
+        item.schedule = data;
+        const status = roundLabel(item) || ("Đã chấm "+data.judged+"/"+data.total+" vòng");
+        const next = data.nextAt ? " · Chốt vòng tiếp theo "+fmtIct(data.nextAt) : "";
+        const pending = data.judged > (item.rankInfo?.round || 0) ? " · Chờ đồng bộ hạng cá nhân" : "";
+        target.textContent = rankSource(item)+" · "+status+next+pending;
+        renderParticipated();
+        return;
+      }
       if (data.status === "mismatch") {
         target.textContent = "Bảng công khai chưa khớp bài đã chọn"+saved();
         return;
@@ -807,7 +828,7 @@
       renderHeaderAndKpis(state.data);
       renderParticipated();
     } catch {
-      target.textContent = "Chưa cập nhật được bảng thử nghiệm"+saved();
+      target.textContent = (item.blindRounds ? rankSource(item)+" · Chưa tải được lịch chấm" : "Chưa cập nhật được bảng thử nghiệm")+saved();
     }
   }
 
@@ -920,7 +941,7 @@
 
     $("drawerBody").innerHTML = parts.join("");
     $("drawerBody").scrollTop = 0;
-    if (state.mode === "vercel" && item && open(item) && (item.rankInfo?.source === "dev_board" || item.awaitingTiming)) {
+    if (state.mode === "vercel" && item && open(item) && (item.blindRounds || item.rankInfo?.source === "dev_board" || item.awaitingTiming)) {
       updateStanding(item,$("rankStamp"));
     }
     $("drawerClose").focus({preventScroll:true});

@@ -135,6 +135,8 @@ i:has(svg) { display:inline-flex; align-items:center; justify-content:center; fl
 .event-icon.Automation { color:var(--rose); background:var(--rose-bg) }
 .competition-list td small,.field { color:var(--text-dim); font-size:11.5px }
 .competition-list td small { display:block; margin-top:4px }
+.competition-list td .round-state { color:var(--purple); font-weight:500 }
+#rankStamp { margin-top:5px; line-height:1.6 }
 .competition-list .event small { display:flex; align-items:center; gap:9px; font-size:11px; flex-wrap:wrap }
 .status { font-weight:500; display:inline-flex; align-items:center; gap:5px }
 .status::before { content:""; background:currentColor; width:6px; height:6px; border-radius:50% }
