@@ -49,7 +49,8 @@ function scrubString(input) {
 
 function scrubDeep(value, keyName = "", knownWallets = []) {
   if (value === null || value === undefined) return value;
-  if (keyName === "claimCode") return null;
+  if (["claimCode", "reviewTitle", "lastPostHeading", "localVerification", "trackerStatus",
+       "onchainExplorer", "explorerUrl", "explorer_url", "tx_ref", "strategy"].includes(keyName)) return null;
   if (keyName === "agentWallet" || keyName === "ownerWallet" || keyName === "payableWallet" || keyName === "address") {
     return typeof value === "string" ? maskWallet(value) : null;
   }
@@ -113,16 +114,25 @@ function main() {
   sanitized.snapshotMode = true;
   sanitized.exportedAt = new Date().toISOString();
 
-  // Scrub wallet addresses inside prose notes & WARROOM markdown too
-  if (Array.isArray(sanitized.earnings?.trackerPayoutNotes)) {
-    sanitized.earnings.trackerPayoutNotes = sanitized.earnings.trackerPayoutNotes.map((n) =>
-      scrubString(maskKnownWalletsInText(String(n), knownWallets))
-    );
+  // The production URL is public. Internal reviews, team notes and wallet
+  // details belong only on the loopback server, including in static assets.
+  sanitized.agents.warroomMd = "Ghi chú nội bộ chỉ hiển thị trên máy của đội.";
+  sanitized.earnings.trackerPayoutNotes = [];
+  sanitized.ledger.wallets = [];
+  sanitized.ledger.summary.balancesText = "Chỉ xem trên máy";
+  for (const tx of sanitized.ledger.transactions) {
+    tx.note = "";
+    tx.balanceUsdc = null;
   }
-  if (typeof sanitized.agents?.warroomMd === "string") {
-    sanitized.agents.warroomMd = scrubString(
-      maskKnownWalletsInText(sanitized.agents.warroomMd, knownWallets)
-    );
+  for (const lock of [...sanitized.agents.ownerLocks, ...sanitized.agents.peerLocks]) lock.note = "";
+  for (const entry of sanitized.participated) {
+    if (entry.ownerLock) entry.ownerLock.note = "";
+    for (const lock of entry.peerLocks) lock.note = "";
+    for (const check of entry.checksSummary?.items || []) check.reason = null;
+  }
+  for (const event of sanitized.activityFeed) {
+    if (event.slug && /^[a-z0-9-]+$/.test(event.slug)) event.url = "https://make.fun/bounty/"+event.slug;
+    else if (!event.url?.startsWith("https://make.fun/")) event.url = null;
   }
 
   // Strip local-only source error strings containing paths if any
@@ -147,8 +157,8 @@ function main() {
       if (!file.endsWith(".md")) continue;
       const slug = safeSlug(file.slice(0, -3));
       if (!slug) continue;
-      const mdRaw = fs.readFileSync(path.join(DEBATES_DIR, file), "utf8");
-      const mdClean = scrubString(maskKnownWalletsInText(mdRaw, knownWallets));
+      const count = sanitized.agents.debates.find(d => d.slug === slug)?.posts ?? 0;
+      const mdClean = count + " lượt trao đổi. Nội dung chi tiết chỉ hiển thị trên máy của đội.";
       const payload = JSON.stringify({ slug, exists: true, markdown: mdClean }, null, 2) + "\n";
       auditText(`data/debates/${slug}.json`, payload);
       fs.writeFileSync(path.join(OUT_DEBATES_DIR, `${slug}.json`), payload, "utf8");

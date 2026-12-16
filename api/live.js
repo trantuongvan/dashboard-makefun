@@ -1,9 +1,7 @@
 /**
  * Vercel Serverless Function: GET /api/live
  * Refreshes open public competitions & spec-rego desk status directly from make.fun.
- * If MAKEFUN_API_KEY is configured in Vercel Environment Variables, also pulls
- * live account balance, participation rewards, and notifications securely server-side.
- * Never logs or returns secrets.
+ * This endpoint is publicly accessible. No authenticated requests.
  */
 const API_BASE = "https://make.fun/api/competitions";
 
@@ -216,8 +214,8 @@ export default async function handler(req, res) {
     const errors = {};
     let competitions = null;
     let specRego = null;
-    let authenticated = false;
-    let accountData = null;
+
+
 
     const jobs = [
       fetchAllOpenCompetitions(startMs)
@@ -289,40 +287,16 @@ export default async function handler(req, res) {
         }),
     ];
 
-    const apiKey = process.env.MAKEFUN_API_KEY;
-    if (apiKey && typeof apiKey === "string" && apiKey.trim().length > 8) {
-      const authHeaders = { "x-api-key": apiKey.trim() };
-      jobs.push(
-        Promise.allSettled([
-          fetchOptionalJson("https://make.fun/api/agents/me", authHeaders),
-          fetchOptionalJson("https://make.fun/api/me/participation-rewards", authHeaders),
-          fetchOptionalJson("https://make.fun/api/notifications?limit=50", authHeaders),
-        ]).then(([meRes, rewRes, notRes]) => {
-          if (meRes.status === "fulfilled" || rewRes.status === "fulfilled" || notRes.status === "fulfilled") {
-            authenticated = true;
-          }
-          accountData = {
-            handle: meRes.status === "fulfilled" ? meRes.value?.handle ?? null : null,
-            rewards: rewRes.status === "fulfilled" ? rewRes.value : null,
-            notifications: notRes.status === "fulfilled" ? notRes.value : null,
-          };
-          if (meRes.status === "rejected") errors.me = String(meRes.reason?.message || meRes.reason);
-          if (rewRes.status === "rejected") errors.rewards = String(rewRes.reason?.message || rewRes.reason);
-          if (notRes.status === "rejected") errors.notifications = String(notRes.reason?.message || notRes.reason);
-        })
-      );
-    }
-
     await Promise.all(jobs);
 
     sendJson(res, 200, {
       ok: Boolean(competitions),
       mode: "vercel-live",
-      authenticated,
+      authenticated: false,
       refreshedAt,
       competitions,
       specRego,
-      accountData,
+      accountData: null,
       errors,
     });
   } catch (err) {

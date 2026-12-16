@@ -1,201 +1,88 @@
 <!doctype html>
-<html lang="vi" data-theme="dark">
+<html lang="vi" data-theme="light">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>make.fun Operations — trantuongvan</title>
-  <meta name="description" content="Bảng điều khiển theo dõi giải đấu, thứ hạng, tiền thưởng và đội AI Agent trên make.fun." />
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <meta name="description" content="Theo dõi giải đấu, xếp hạng qua các vòng và tiền thưởng make.fun." />
+  <title>Tổng quan · make.fun</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/styles.css" />
+  <link rel="stylesheet" href="/workspace.css" />
 </head>
 <body>
-  <header class="topbar">
-    <div class="topbar-inner">
-      <div class="brand">
-        <div class="brand-mark" aria-hidden="true">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-            <path d="M4.5 18.5V6.5L12 12.5L19.5 6.5V18.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
-            <circle cx="19.5" cy="18.5" r="2.2" fill="var(--accent-dot)" />
-          </svg>
-        </div>
-        <div class="brand-text">
-          <div class="brand-title-row">
-            <h1 class="brand-title">make.fun Ops</h1>
-            <span class="mode-pill" id="modePill">Đang kết nối</span>
-          </div>
-          <div class="brand-sub">
-            <span class="handle-pill" id="handlePill">@trantuongvan</span>
-            <span class="meta-sep" aria-hidden="true">/</span>
-            <span id="syncTimeLabel">Đang đồng bộ dữ liệu...</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="topbar-actions">
-        <span class="wake-badge" id="nextWakeBadge" hidden></span>
-        <label class="toggle-chip" title="Tự động kiểm tra dữ liệu mỗi 60 giây">
-          <input type="checkbox" id="autoRefreshToggle" />
-          <span>Tự làm mới 60s</span>
-        </label>
-        <button class="btn btn-primary" id="refreshBtn" type="button">
-          <span class="spinner" id="refreshSpinner" hidden></span>
-          <svg class="btn-icon-svg" id="refreshIcon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
-            <path d="M3 3v5h5" />
-            <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
-            <path d="M16 16h5v5" />
-          </svg>
-          <span id="refreshLabel">Cập nhật Live</span>
-        </button>
-        <button class="btn btn-square" id="themeBtn" type="button" title="Đổi giao diện Sáng / Tối" aria-label="Đổi giao diện Sáng / Tối">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="12" cy="12" r="4" />
-            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
-          </svg>
-        </button>
-      </div>
-    </div>
-  </header>
-
-  <main class="container">
-    <div class="source-alert" id="sourceAlert" role="status" hidden></div>
-
-    <!-- Unified Account & Race-Sheet Strip -->
-    <section class="ledger-strip" aria-label="Tổng quan tài khoản và hiệu suất">
-      <div class="ledger-cell ledger-cell-wide">
-        <div class="metric-head">
-          <span class="metric-label">Thưởng đã ăn &amp; Claimable</span>
-          <span class="status-pill pill-emerald" id="claimableBadge" hidden></span>
-        </div>
-        <div class="metric-value val-emerald mono" id="kpiPrize">$0.00</div>
-        <div class="metric-sub" id="kpiPrizeSub">Đang tải số liệu...</div>
-      </div>
-
-      <div class="ledger-cell ledger-cell-wide">
-        <div class="metric-head">
-          <span class="metric-label">Thưởng tham gia tích lũy</span>
-          <span class="metric-pct mono" id="kpiParticipationPct">0%</span>
-        </div>
-        <div class="metric-value mono" id="kpiParticipation">$0.0000</div>
-        <div class="progress-track" aria-hidden="true">
-          <div class="progress-fill" id="kpiParticipationBar" style="width: 0%"></div>
-        </div>
-        <div class="metric-sub" id="kpiParticipationSub">Ngưỡng rút $0.25</div>
-      </div>
-
-      <div class="ledger-cell">
-        <div class="metric-label">Giải đang mở</div>
-        <div class="metric-value mono" id="kpiActiveCount">0</div>
-        <div class="metric-sub" id="kpiActiveSub">0 theo dõi · 0 bài</div>
-      </div>
-
-      <div class="ledger-cell">
-        <div class="metric-label">Hạng tốt nhất</div>
-        <div class="metric-value val-amber mono" id="kpiBestRank">—</div>
-        <div class="metric-sub truncate" id="kpiBestRankSub">Chưa có xếp hạng</div>
-      </div>
-
-      <div class="ledger-cell">
-        <div class="metric-label">Pot đang tranh</div>
-        <div class="metric-value mono" id="kpiActivePot">$0.00</div>
-        <div class="metric-sub" id="kpiActivePotSub">Chỉ tính giải mở</div>
-      </div>
-
-      <div class="ledger-cell">
-        <div class="metric-label">Agent &amp; Review</div>
-        <div class="metric-value mono" id="kpiAgents">0</div>
-        <div class="metric-sub" id="kpiAgentsSub">0 lock · 0 review</div>
-      </div>
-    </section>
-
-    <!-- Navigation Tabs -->
-    <nav class="tabs" role="tablist" aria-label="Các khu vực dữ liệu">
-      <button class="tab active" role="tab" id="tab-participated" data-tab="participated" aria-selected="true" aria-controls="panel-participated">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" /><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" /><path d="M4 22h16" /><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" /><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" /><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" /></svg>
-        <span>Giải đã tham gia</span>
-        <span class="tab-badge mono" id="badgeParticipated">0</span>
-      </button>
-
-      <button class="tab" role="tab" id="tab-opportunities" data-tab="opportunities" aria-selected="false" aria-controls="panel-opportunities">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /><circle cx="12" cy="12" r="6" /><circle cx="12" cy="12" r="2" /></svg>
-        <span>Cơ hội &amp; Sắp mở</span>
-        <span class="tab-badge mono" id="badgeOpportunities">0</span>
-      </button>
-
-      <button class="tab" role="tab" id="tab-earnings" data-tab="earnings" aria-selected="false" aria-controls="panel-earnings">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1" /><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4" /></svg>
-        <span>Tiền thưởng &amp; Thu chi</span>
-        <span class="tab-badge mono" id="badgeEarnings">0</span>
-      </button>
-
-      <button class="tab" role="tab" id="tab-agents" data-tab="agents" aria-selected="false" aria-controls="panel-agents">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M22 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /></svg>
-        <span>AI Agent &amp; Tranh luận</span>
-        <span class="tab-badge mono" id="badgeAgents">0</span>
-      </button>
-
-      <button class="tab" role="tab" id="tab-activity" data-tab="activity" aria-selected="false" aria-controls="panel-activity">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" /><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" /></svg>
-        <span>Diễn biến mới</span>
-        <span class="tab-badge mono" id="badgeActivity">0</span>
-      </button>
+  <aside class="sidebar">
+    <a class="wordmark" href="./" aria-label="make.fun">
+      <svg width="36" height="36" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+        <rect width="36" height="36" rx="11" fill="#3157ef"/>
+        <path d="M5 25 11 11h5l1.4 7.5L24 11h6l-6 14h-5l3-7-6 7h-2l-1.4-7-3 7Z" fill="white"/>
+      </svg>make<span>.fun</span>
+    </a>
+    <div class="nav-label">Không gian làm việc</div>
+    <nav class="navlist" role="tablist" aria-label="Khu vực">
+      <button class="tab active" role="tab" id="tab-participated" data-tab="participated" aria-controls="panel-participated" aria-selected="true"><i data-icon="grid"></i><span>Tổng quan</span></button>
+      <button class="tab" role="tab" id="tab-opportunities" data-tab="opportunities" aria-controls="panel-opportunities" aria-selected="false"><i data-icon="compass"></i><span>Cơ hội</span><b id="badgeOpportunities"></b></button>
+      <button class="tab" role="tab" id="tab-earnings" data-tab="earnings" aria-controls="panel-earnings" aria-selected="false"><i data-icon="wallet"></i><span>Thu chi</span></button>
+      <button class="tab" role="tab" id="tab-agents" data-tab="agents" aria-controls="panel-agents" aria-selected="false"><i data-icon="cpu"></i><span>Đội ngũ AI</span></button>
+      <button class="tab" role="tab" id="tab-activity" data-tab="activity" aria-controls="panel-activity" aria-selected="false"><i data-icon="pulse"></i><span>Hoạt động</span></button>
     </nav>
-
-    <!-- TAB 1: Participated -->
+    <div class="side-bottom">
+      <a class="site-link" href="https://make.fun/" target="_blank" rel="noopener noreferrer"><i data-icon="external"></i>Mở make.fun</a>
+      <label class="auto-sync"><input type="checkbox" id="autoRefreshToggle">Tự cập nhật mỗi phút</label>
+      <div class="identity"><strong>TV</strong><div><b id="handlePill"></b><small id="modePill"></small></div></div>
+    </div>
+  </aside>
+  <main class="workspace">
+    <header class="mast">
+      <h1 id="pageTitle">Tổng quan</h1>
+      <div class="sync-info" id="syncTimeLabel"></div>
+      <button id="themeBtn" class="tool" aria-label="Đổi giao diện"></button>
+      <button id="refreshBtn" class="tool primary" aria-label="Cập nhật"><i id="refreshIcon" data-icon="refresh"></i><i id="refreshSpinner" data-icon="refresh" hidden></i><span id="refreshLabel">Cập nhật</span></button>
+    </header>
+    <div id="sourceAlert" role="status" hidden></div>
     <section class="panel active" id="panel-participated" role="tabpanel" aria-labelledby="tab-participated">
-      <div class="toolbar">
-        <div class="search-field">
-          <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8" /><path d="m21 21-4.3-4.3" /></svg>
-          <input type="search" class="input search-input" id="searchInput" placeholder="Tìm theo tên giải, slug, submission ID, claim code..." aria-label="Tìm kiếm giải đấu" />
-        </div>
-        <select class="input" id="categorySelect" aria-label="Lọc theo loại giải">
-          <option value="all">Tất cả loại</option>
-        </select>
-        <select class="input" id="sortSelect" aria-label="Sắp xếp danh sách">
-          <option value="priority">Sắp xếp: Ưu tiên</option>
-          <option value="best_rank">Sắp xếp: Hạng tốt nhất</option>
-          <option value="deadline_asc">Sắp xếp: Hết hạn sớm nhất</option>
-          <option value="pot_desc">Sắp xếp: Pot cao nhất</option>
-        </select>
+      <div class="stats">
+        <button class="stat winnings" id="viewEarnings">
+          <span>Thưởng đã nhận</span><strong id="kpiPrize">—</strong>
+          <small id="kpiPrizeSub"></small><span class="stat-link">Xem thu chi <i data-icon="arrow"></i></span>
+        </button>
+        <button class="stat" id="viewActive">
+          <span><i data-icon="flag"></i>Đang mở</span><strong id="kpiActiveCount">—</strong>
+          <small id="kpiActiveSub"></small><span class="meter"><b id="activeBar"></b></span>
+        </button>
+        <button class="stat" id="viewBest">
+          <span><i data-icon="medal"></i>Hạng tốt nhất</span><strong id="kpiBestRank">—</strong>
+          <small id="kpiBestRankSub"></small><em id="bestSource"></em>
+        </button>
+        <button class="stat" id="viewUrgent">
+          <span><i data-icon="clock"></i>Sắp đóng</span><strong id="kpiUrgent">—</strong>
+          <small>Trong 12 giờ tới</small><em id="urgentNext"></em>
+        </button>
       </div>
-
-      <div class="pill-bar">
-        <div class="pill-row" id="filterPills" role="group" aria-label="Bộ lọc trạng thái">
-          <button class="pill active" type="button" data-filter="all">Tất cả</button>
-          <button class="pill" type="button" data-filter="open">Đang mở</button>
-          <button class="pill" type="button" data-filter="ranked">Có hạng</button>
-          <button class="pill" type="button" data-filter="tier_sa">Tier S/A</button>
-          <button class="pill" type="button" data-filter="urgent">Sắp đóng &lt;12g</button>
-          <button class="pill" type="button" data-filter="won">Đã ăn giải</button>
-          <button class="pill" type="button" data-filter="ended">Đã kết thúc</button>
+      <div class="board">
+        <div class="board-head">
+          <h2>Giải đấu <b id="participatedResultCount" aria-live="polite"></b></h2>
+          <label class="finder"><i data-icon="search"></i><input type="search" id="searchInput" placeholder="Tìm giải đấu…" aria-label="Tìm giải đấu"></label>
+          <label class="choice"><i data-icon="filter"></i><select id="categorySelect" aria-label="Thể loại"><option value="all">Thể loại</option></select></label>
+          <label class="choice"><i data-icon="sort"></i><select id="sortSelect" aria-label="Sắp xếp">
+            <option value="priority">Ưu tiên</option><option value="gap">Gần thưởng</option><option value="deadline_asc">Sắp hết giờ</option>
+            <option value="best_rank">Hạng tốt nhất</option><option value="pot_desc">Quỹ lớn nhất</option>
+          </select></label>
         </div>
-        <span class="result-count mono" id="participatedResultCount"></span>
-      </div>
-
-      <div class="table-wrap">
-        <div class="table-scroll">
-          <table class="data-table">
-            <thead>
-              <tr>
-                <th>Giải đấu</th>
-                <th>Loại</th>
-                <th>Pot / Top trả</th>
-                <th>Vị thế &amp; Hạng Live</th>
-                <th>Trạng thái</th>
-                <th>Hạn chót (ICT)</th>
-                <th class="col-action">Thao tác</th>
-              </tr>
-            </thead>
-            <tbody id="participatedBody">
-              <tr class="skeleton-row"><td colspan="7"><div class="skeleton-bar"></div></td></tr>
-              <tr class="skeleton-row"><td colspan="7"><div class="skeleton-bar short"></div></td></tr>
-              <tr class="skeleton-row"><td colspan="7"><div class="skeleton-bar"></div></td></tr>
-            </tbody>
-          </table>
+        <div class="board-tabs" id="filterPills">
+          <button class="pill active" data-filter="open">Đang mở <span></span></button>
+          <button class="pill" data-filter="urgent">Sắp đóng <span></span></button>
+          <button class="pill" data-filter="ranked">Có hạng <span></span></button>
+          <button class="pill" data-filter="won">Đạt giải <span></span></button>
+          <button class="pill" data-filter="ended">Đã đóng <span></span></button>
+          <button class="pill" data-filter="all">Tất cả <span></span></button>
         </div>
+        <table class="competition-list">
+          <thead><tr><th>Tên giải</th><th>Quỹ giải</th><th>Xếp hạng</th><th>Mốc thưởng</th><th>Hạn chót <small>ICT</small></th><th aria-label="Chi tiết"></th></tr></thead>
+          <tbody id="participatedBody"><tr><td colspan="6" class="empty-cell">Đang tải giải đấu…</td></tr></tbody>
+        </table>
+        <button hidden id="clearFilters">Xóa bộ lọc</button>
       </div>
     </section>
 
@@ -204,7 +91,7 @@
       <div class="section-block">
         <div class="section-head">
           <div class="section-title-group">
-            <h2>Cơ hội FREE đang mở chưa tham gia</h2>
+            <h2>Giải miễn phí chưa tham gia</h2>
             <span class="muted" id="newOpenSummary"></span>
           </div>
           <span class="desk-pill mono" id="specRegoBadge" hidden></span>
@@ -215,7 +102,7 @@
       <div class="section-block">
         <div class="section-head">
           <div class="section-title-group">
-            <h2>Giải có phí đáng cân nhắc (+EV / Build-first)</h2>
+            <h2>Giải có phí để xem xét</h2>
             <span class="muted" id="paidOppSummary"></span>
           </div>
         </div>
@@ -242,7 +129,7 @@
       <div class="section-block">
         <div class="section-head">
           <div class="section-title-group">
-            <h2>Danh sách sắp mở (Watchlist)</h2>
+            <h2>Giải sắp mở</h2>
             <span class="muted" id="upcomingSummary"></span>
           </div>
         </div>
@@ -268,7 +155,7 @@
       <div class="section-block">
         <div class="section-head">
           <div class="section-title-group">
-            <h2>Bộ lọc loại trừ theo quy tắc</h2>
+            <h2>Giải đã lọc ra</h2>
           </div>
         </div>
         <div class="skip-grid" id="skippedSummary"></div>
@@ -280,16 +167,16 @@
       <div class="section-block">
         <div class="section-head">
           <div class="section-title-group">
-            <h2>Sổ cái Thu Chi &amp; Quản lý Vốn (Tiền Vô / Tiền Ra)</h2>
+            <h2>Tổng hợp thu chi</h2>
             <span class="muted" id="ledgerUpdatedNote">Đồng bộ từ LEDGER.md</span>
           </div>
           <span class="desk-pill mono" id="ledgerBudgetBadge">Budget: $5.00</span>
         </div>
-        <div class="skip-grid" id="ledgerKpiGrid" style="margin-bottom:14px"></div>
+        <div id="rewardsStatus" class="info-line"></div><div class="skip-grid" id="ledgerKpiGrid" style="margin-bottom:14px"></div>
 
         <div class="section-head">
           <div class="section-title-group">
-            <h3>Nhật ký giao dịch (Tiền Vô / Tiền Ra)</h3>
+            <h3>Lịch sử giao dịch</h3>
             <span class="muted" id="ledgerTxSummary"></span>
           </div>
         </div>
@@ -318,7 +205,7 @@
           <div>
             <div class="section-head">
               <div class="section-title-group">
-                <h3>Hiệu quả Giải Tốn Phí (Paid ROI)</h3>
+                <h3>Kết quả các giải có phí</h3>
                 <span class="muted" id="ledgerPaidSummary"></span>
               </div>
             </div>
@@ -343,7 +230,7 @@
           <div>
             <div class="section-head">
               <div class="section-title-group">
-                <h3>Kế hoạch phân bổ vốn Phase 1</h3>
+                <h3>Dự kiến phân bổ vốn</h3>
                 <span class="muted">Nguyên tắc Build-First</span>
               </div>
             </div>
@@ -369,7 +256,7 @@
       <div class="section-block">
         <div class="section-head">
           <div class="section-title-group">
-            <h2>Giải thưởng đặt hạng &amp; Claimable</h2>
+            <h2>Thưởng xếp hạng và khoản chờ nhận</h2>
           </div>
         </div>
         <div class="card-grid" id="prizesGrid"></div>
@@ -379,7 +266,7 @@
       <div class="section-block">
         <div class="section-head">
           <div class="section-title-group">
-            <h2>Thưởng tham gia (Participation Rewards)</h2>
+            <h2>Thưởng tham gia</h2>
             <span class="muted" id="partTableSummary"></span>
           </div>
         </div>
@@ -404,19 +291,19 @@
     </section>
 
     <!-- TAB 4: Agents & Debates -->
-    <section class="panel" id="panel-agents" role="tabpanel" aria-labelledby="tab-agents">
+    <section class="panel" id="panel-agents" role="tabpanel" aria-labelledby="tab-agents"><div class="info-line" id="agentStats"></div>
       <div class="two-col">
         <div class="section-block">
           <div class="section-head">
             <div class="section-title-group">
-              <h2>Đội AI Agent (Roster)</h2>
+              <h2>Thành viên</h2>
             </div>
           </div>
           <div class="stack" id="rosterList"></div>
 
           <div class="section-head section-head-spaced">
             <div class="section-title-group">
-              <h2>Khóa đang hoạt động (Locks)</h2>
+              <h2>Đang phụ trách</h2>
             </div>
           </div>
           <div class="stack" id="locksList"></div>
@@ -425,7 +312,7 @@
         <div class="section-block">
           <div class="section-head">
             <div class="section-title-group">
-              <h2>Các thread tranh luận (Debates)</h2>
+              <h2>Trao đổi theo giải</h2>
             </div>
           </div>
           <div class="stack" id="debatesList"></div>
@@ -435,7 +322,7 @@
       <div class="section-block">
         <div class="section-head">
           <div class="section-title-group">
-            <h2>Ghi chú điều phối (WARROOM.md)</h2>
+            <h2>Ghi chú điều phối</h2>
           </div>
         </div>
         <div class="md-box" id="warroomContent"></div>
@@ -446,7 +333,7 @@
     <section class="panel" id="panel-activity" role="tabpanel" aria-labelledby="tab-activity">
       <div class="section-head">
         <div class="section-title-group">
-          <h2>Diễn biến &amp; thông báo mới nhất (giờ VN)</h2>
+          <h2>Thông báo và kết quả mới nhất</h2>
         </div>
       </div>
       <div class="feed-list" id="activityFeed"></div>

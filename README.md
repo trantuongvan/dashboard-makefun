@@ -4,7 +4,7 @@ Dashboard theo dõi giải đấu, xếp hạng, tiền thưởng và đội AI 
 
 Hoạt động ở cả hai chế độ:
 - **Local Live** (`npm start` hoặc `node server.mjs` cục bộ): đọc trực tiếp `TRACKER.md`, `agent/board.json`, `agent/debates/`, gọi CLI `makefun` và `hub.mjs` để cập nhật tức thời.
-- **Vercel Snapshot + Live Overlay**: phục vụ static snapshot đã làm sạch trong `public/data/` và tự động gọi `/api/live` để lấy danh sách giải đang mở, trạng thái `spec-rego`, và (nếu cấu hình `MAKEFUN_API_KEY`) số dư/thông báo tài khoản trực tiếp từ make.fun.
+- **Vercel** hiển thị dữ liệu đã lọc. Lịch và quỹ giải được tải qua `/api/live`. Thời điểm cập nhật tài khoản được ghi riêng. Các phản biện chi tiết, ghi chú nội bộ và dữ liệu ví được giữ trên máy.
 
 ## Chạy local
 
@@ -32,5 +32,6 @@ Lệnh `npm run export` tự động:
 
 1. Import repo `trantuongvan/dashboard-makefun` trên [vercel.com/new](https://vercel.com/new).
 2. Giữ **Framework Preset: Other**; `vercel.json` đã khai báo `"framework": null` và `"outputDirectory": "public"` (nếu đã override thủ công trước đó thì xóa override / đặt Output Directory về `public`).
-3. *(Tùy chọn)* Thêm biến môi trường `MAKEFUN_API_KEY` trong **Project Settings → Environment Variables** nếu muốn nút **Cập nhật Live** trên Vercel đồng bộ luôn số dư thưởng tham gia và thông báo riêng tư. Tuyệt đối **không** commit khóa API vào git.
-4. Bấm **Deploy**.
+3. Bấm **Deploy**.
+
+Khi mở chi tiết một giải có bảng thử nghiệm công khai, web gọi `/api/standing` và chỉ nhận hạng khi tài khoản cùng mã bài khớp bản lưu. Dữ liệu có thể được lưu đệm hai phút. Giải chấm kín dùng hạng theo vòng đã xuất. Chạy `node --test scripts/*.test.mjs` để kiểm tra logic chọn bài và đối chiếu hạng.

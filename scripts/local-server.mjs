@@ -269,6 +269,25 @@ export async function refreshLiveSnapshot() {
       rewardsPromise,
     ]);
 
+    // The account summary can omit the selected entry. Fetch just the missing picks
+    // and pass their results through the same allowlist as the rest of the cache.
+    const entries = statusRes.ok ? statusRes.data?.entries : null;
+    if (Array.isArray(entries)) {
+      const known = new Set(entries.map(e => e.submission_id));
+      const missing = new Map();
+      for (const entry of entries) {
+        const id = entry.final_pick?.submission_id;
+        if (id && !known.has(id)) missing.set(id, entry.competition);
+      }
+      for (const [id, competition] of missing) {
+        const picked = await runNodeJson(cliPath, ["status", "--submission", id, "--json"], 10000);
+        if (picked.ok && picked.data?.submission_id === id && picked.data.competition === competition &&
+            picked.data.final_pick?.submission_id === id && picked.data.outcome !== "superseded") {
+          entries.push(picked.data);
+        }
+      }
+    }
+
     const snapshot = {
       refreshedAt: nowIso,
       cliPath: cliPath ? path.relative(ROOT, cliPath) : null,
@@ -416,7 +435,8 @@ function parseTrackerRankEvents(slug, liveStatus, updatedAt) {
   if (!text) return events;
 
   // Match "Rank #125 / 2916"
-  const rankMatches = [...text.matchAll(/Rank\s*#(\d+)\s*\/\s*(\d+)/gi)];
+  // A timestamp attached to the rank is more precise than the tracker-wide edit date.
+  const rankMatches = [...text.matchAll(/Rank\s*#(\d+)\s*\/\s*(\d+)(?:\**\s+at\s+`?(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z))?/gi)];
   for (const m of rankMatches) {
     events.push({
       rank: Number(m[1]),
@@ -426,7 +446,7 @@ function parseTrackerRankEvents(slug, liveStatus, updatedAt) {
       score: null,
       source: "tracker",
       label: `Rank #${m[1]} / ${m[2]}`,
-      updatedAt: updatedAt || null,
+      updatedAt: m[3] || updatedAt || null,
     });
   }
 
@@ -702,8 +722,23 @@ function parseLedger() {
   return out;
 }
 
-export function buildDashboardPayload() {
+// Force_Last can return only the latest (superseded) row with a pointer to an older pick.
+// Keep that row for history, but never assign its ID, outcome or checks to the selected entry.
+export function resolveSubmission(subs, trackerRow) {
+  const finalPick = subs.find(s => s.final_pick?.submission_id)?.final_pick ?? null;
+  const primarySub = finalPick
+    ? subs.find(s => s.submission_id === finalPick.submission_id) ?? null
+    : subs.find(s => s.outcome !== "superseded") ?? subs[0] ?? null;
+  const submissionId = finalPick?.submission_id ?? primarySub?.submission_id ?? trackerRow?.submissionId ?? null;
+  const details = finalPick && trackerRow?.submissionId !== submissionId ? null : trackerRow;
+  return { finalPick, primarySub, submissionId, details };
+}
+
+export function buildDashboardPayload({ includeStandings = true } = {}) {
   const nowMs = Date.now();
+  // Optional read-only dev audit. A new submission must not inherit the previous ID's rank.
+  const audit = includeStandings && readJsonSafe(path.join(AGENT_DIR, "benchmarks", "standings.json"));
+  const standings = new Map((Array.isArray(audit?.results) ? audit.results : []).map(r => [r.slug, r]));
   const tracker = parseTrackerFull();
   const board = readJsonSafe(BOARD_JSON_PATH) || {};
   const live = readJsonSafe(LIVE_CACHE_PATH) || {};
@@ -809,11 +844,7 @@ export function buildDashboardPayload() {
     const reward = rewardsBySlug.get(slug) || null;
     const notifs = notifBySlug.get(slug) || [];
 
-    // Primary submission: prefer non-superseded submission
-    const primarySub =
-      subs.find((s) => s.outcome !== "superseded") ||
-      subs[0] ||
-      null;
+    const { finalPick, primarySub, submissionId, details } = resolveSubmission(subs, tr);
 
     const potUsd =
       Number(bm?.pot ?? 0) ||
@@ -841,6 +872,17 @@ export function buildDashboardPayload() {
 
     // Build rank history events
     const rankEvents = [];
+    const snapshot = standings.get(slug);
+    const verified = snapshot?.phase === "dev" && submissionId && snapshot.submissionId === submissionId &&
+      deadlineMs > nowMs && Date.parse(snapshot.at) <= nowMs && !snapshot.error;
+    if (verified && posInt(snapshot.rank) && posInt(snapshot.rankedField)) {
+      rankEvents.push({
+        priority: 75, rank: snapshot.rank, fieldSize: snapshot.rankedField,
+        round: null, roundOf: null, score: null, source: "dev_board",
+        label: `BXH thử nghiệm #${snapshot.rank} / ${snapshot.rankedField}`,
+        updatedAt: snapshot.at,
+      });
+    }
 
     const prizePlacement = prize ? posInt(prize.placement) : null;
     if (prize && prizePlacement !== null) {
@@ -885,7 +927,7 @@ export function buildDashboardPayload() {
           score: null,
           prizeUsd: d.prize_usd != null ? Number(d.prize_usd) : null,
           source: "ranked",
-          label: `BXH Live: #${rk}${ent ? ` / ${ent}` : ""}`,
+          label: `Hạng ghi nhận #${rk}${ent ? ` / ${ent}` : ""}`,
           updatedAt: n.created_at || null,
         });
       } else if (n.kind === "overtaken" && posInt(d.rank) !== null) {
@@ -952,8 +994,8 @@ export function buildDashboardPayload() {
       });
     }
 
-    if (tr?.liveStatus) {
-      const trEvents = parseTrackerRankEvents(slug, tr.liveStatus, tracker.lastUpdated);
+    if (details?.liveStatus) {
+      const trEvents = parseTrackerRankEvents(slug, details.liveStatus, tracker.lastUpdated);
       for (const te of trEvents) {
         rankEvents.push({ ...te, priority: 40 });
       }
@@ -976,10 +1018,13 @@ export function buildDashboardPayload() {
       return tb - ta || b.priority - a.priority;
     });
 
-    // Pick primary rankInfo by source priority then newest timestamp
+    // A pre-pick notification belongs in history, not on the current submission.
+    const currentEvents = finalPick
+      ? uniqueEvents.filter(e => e.priority >= 90 || Date.parse(e.updatedAt) >= Date.parse(finalPick.picked_at))
+      : uniqueEvents;
     let bestEv = null;
-    if (uniqueEvents.length) {
-      bestEv = [...uniqueEvents].sort((a, b) => {
+    if (currentEvents.length) {
+      bestEv = [...currentEvents].sort((a, b) => {
         if (a.priority >= 90 || b.priority >= 90) {
           if (a.priority !== b.priority) return b.priority - a.priority;
         }
@@ -995,7 +1040,7 @@ export function buildDashboardPayload() {
     // Best known fieldSize fallback from any event or board subs
     const knownFieldSize =
       bestEv?.fieldSize ??
-      uniqueEvents.find((e) => e.fieldSize)?.fieldSize ??
+      currentEvents.find((e) => e.fieldSize)?.fieldSize ??
       null;
 
     const rankInfo = bestEv
@@ -1059,15 +1104,17 @@ export function buildDashboardPayload() {
       deadlineIso,
       deadlineMs: Number.isFinite(deadlineMs) ? deadlineMs : null,
       hoursLeft,
-      stage: primarySub?.stage || (prize ? "paid" : reward ? "resolved" : tr ? "scored" : "local"),
+      stage: primarySub?.stage || (prize ? "paid" : reward ? "resolved" : details ? "scored" : finalPick ? "selected" : "local"),
       outcome: primarySub?.outcome || (prize ? "won" : null),
       round: primarySub?.round ?? rankInfo?.round ?? null,
-      submissionId: primarySub?.submission_id || tr?.submissionId || null,
-      commitSha: tr?.commitSha || null,
-      claimCode: tr?.claimCode || null,
-      supersedes: tr?.supersedes || null,
-      localVerification: tr?.localVerification || null,
-      trackerStatus: tr?.liveStatus || null,
+      submissionId,
+      finalPickedAt: finalPick?.picked_at ?? null,
+      awaitingTiming: Boolean(verified && !snapshot.rank && snapshot.reasons?.includes("not_timed")),
+      commitSha: details?.commitSha || null,
+      claimCode: details?.claimCode || null,
+      supersedes: details?.supersedes || null,
+      localVerification: details?.localVerification || null,
+      trackerStatus: details?.liveStatus || null,
       checksSummary: primarySub ? summarizeChecks(primarySub.checks) : null,
       nextStep: primarySub?.next_steps?.[0] || null,
       onchainExplorer: prize?.explorer_url || primarySub?.onchain?.explorer || null,
@@ -1389,6 +1436,14 @@ function createServer() {
 
       if (req.method === "GET" && (p === "/" || p === "/index.html")) {
         sendStatic(res, "index.html", "text/html; charset=utf-8");
+        return;
+      }
+      if (req.method === "GET" && p === "/workspace.css") {
+        sendStatic(res, "workspace.css", "text/css; charset=utf-8");
+        return;
+      }
+      if (req.method === "GET" && p === "/prize.svg") {
+        sendStatic(res, "prize.svg", "image/svg+xml; charset=utf-8");
         return;
       }
       if (req.method === "GET" && p === "/styles.css") {

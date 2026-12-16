@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<defs>
+  <linearGradient id="cup"><stop stop-color="#ff9703"/><stop offset=".17" stop-color="#ffca37"/><stop offset=".36" stop-color="#fff9b6"/><stop offset=".5" stop-color="#ffdc58"/><stop offset=".76" stop-color="#ffaf08"/><stop offset=".92" stop-color="#ea6f00"/><stop offset="1" stop-color="#ffe54b"/></linearGradient>
+  <linearGradient id="rim" x2=".15" y2="1"><stop stop-color="#ffffbf"/><stop offset=".5" stop-color="#ffd429"/><stop offset="1" stop-color="#ec8000"/></linearGradient>
+  <linearGradient id="shine" x1=".35" y1="0" x2=".66" y2="1"><stop stop-color="#fff" stop-opacity=".5"/><stop offset=".47" stop-color="#fff5ad" stop-opacity="0"/><stop offset="1" stop-color="#fa4a00" stop-opacity=".5"/></linearGradient>
+  <linearGradient id="base"><stop stop-color="#10174c"/><stop offset=".25" stop-color="#546bd6"/><stop offset=".65" stop-color="#293772"/><stop offset="1" stop-color="#11164d"/></linearGradient>
+  <filter id="s" x="-40%" y="-40%" width="180%" height="200%"><feDropShadow dx="1" dy="11" stdDeviation="8" flood-color="#06156a" flood-opacity=".52"/></filter>
+  <path id="spark" d="M0-10Q1-1 8 0Q1 1 0 10Q-1 1-8 0Q-1-1 0-10" fill="#fffad4"/>
+  <path id="star" d="m0-15 5 9 11 2-8 8 2 11L0 10l-10 5 2-11-8-8 11-2Z"/>
+</defs>
+<g stroke="#c9edff" opacity=".25" fill="none">
+  <circle cx="118" cy="99" r="85"/><circle cx="118" cy="99" r="94"/>
+  <path d="M-22 196Q36 85 213 91M-19 203Q40 91 211 98M-11 208Q49 96 211 104"/>
+</g>
+<g transform="rotate(12 110 100)" filter="url(#s)">
+  <path id="handles" d="M82 54 55 53Q49 91 92 98M140 54 167 53Q173 91 130 98" fill="none" stroke="#d66902" stroke-width="9" stroke-linejoin="round"/>
+  <path d="M82 52 55 51Q49 89 92 96M140 52 167 51Q173 89 130 96" fill="none" stroke="url(#rim)" stroke-width="7" stroke-linejoin="round"/>
+  <path d="M103 100Q108 130 90 133L90 140H132V133Q114 130 119 100Z" fill="url(#cup)"/>
+  <path d="M80 143Q111 130 142 143L146 161Q111 174 76 161Z" fill="url(#base)"/>
+  <ellipse cx="111" cy="142" rx="31" ry="5" fill="#899bff"/>
+  <rect x="87" y="134" width="48" height="8" rx="4" fill="url(#cup)"/>
+  <path d="M96 150Q111 152 126 150V161Q111 163 96 161Z" fill="url(#cup)"/>
+  <rect x="99" y="110" width="24" height="8" rx="4" fill="url(#cup)"/>
+  <path id="bowl" d="M71 39C73 86 83 111 111 112S149 83 151 39Z" fill="url(#cup)"/>
+  <path d="M71 39C73 86 83 111 111 112S149 83 151 39Z" fill="url(#shine)"/>
+  <path d="M81 47Q81 79 95 99Q87 81 90 47" fill="#fff" opacity=".48"/>
+  <rect x="67" y="34" width="88" height="12" rx="5" fill="url(#cup)"/>
+  <ellipse cx="111" cy="36" rx="41" ry="3.2" fill="#fff5a5"/>
+  <ellipse cx="111" cy="36" rx="37" ry="1.9" fill="#da790b"/>
+  <g transform="translate(114 74)"><use href="#star" y="2" fill="#ce6700" stroke="#c96104" stroke-width="3" stroke-linejoin="round"/><use href="#star" fill="url(#rim)" stroke="#fff6a2" stroke-linejoin="round" stroke-width="2"/></g>
+</g>
+<use href="#spark" x="45" y="36"/><use href="#spark" x="153" y="129"/><use href="#spark" transform="translate(43 117) scale(.6)"/>
+<path d="m31 76 5 9-5 2-5-9M154 21l6-9 5 4-6 9" fill="#ffda50"/>
+<path d="m176 107 11-5 2 6-12 4M25 141l10-3 1 5-10 3" fill="#5cf4fc"/>
+<circle cx="67" cy="21" r="2" fill="#fff"/><circle cx="143" cy="167" r="3" fill="#ffbd3f"/>
+</svg>

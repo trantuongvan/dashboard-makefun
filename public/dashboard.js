@@ -4,7 +4,7 @@
     data: null,
     specRego: null,
     activeTab: "participated",
-    filter: "all",
+    filter: "open",
     category: "all",
     sort: "priority",
     search: "",
@@ -201,8 +201,8 @@
   }
 
   function stateBadgeHtml(item) {
-    if (item.state === "won") return `<span class="badge badge-emerald">${icon("trophy", 12)}<span>Đã ăn giải</span></span>`;
-    if (item.state === "open") return `<span class="badge badge-info">${icon("dot", 10)}<span>Đang mở</span></span>`;
+    if (item.state === "won") return `<span class="badge badge-emerald">${icon("trophy", 12)}<span>Đạt giải</span></span>`;
+    if (open(item)) return `<span class="badge badge-info">${icon("dot", 10)}<span>Đang mở</span></span>`;
     if (item.state === "challenge") return `<span class="badge badge-amber">${icon("clock", 12)}<span>Chờ challenge</span></span>`;
     return `<span class="badge badge-slate">Đã kết thúc</span>`;
   }
@@ -212,257 +212,149 @@
     return `<span class="badge badge-tier-${t}">Tier ${t}</span>`;
   }
 
-  function rankCellHtml(item) {
-    const r = item.rankInfo;
-    if (!r) {
-      return `<div class="muted">Chờ chấm vòng mù</div>`;
-    }
-    let cls = "rank-low";
-    let barCls = "";
-    if (r.inTheMoney) {
-      cls = "rank-itm";
-      barCls = "itm";
-    } else if (r.percentile !== null && r.percentile <= 20) {
-      cls = "rank-mid";
-      barCls = "mid";
-    }
+  Object.assign(ICON_PATHS, {
+    grid:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+    compass:'<circle cx="12" cy="12" r="10"/><path d="m16 8-2.4 5.6L8 16l2.4-5.6Z"/>',
+    pulse:'<path d="M2 12h5l3-9 4 18 3-9h5"/>',
+    refresh:'<path d="M20 10a8 8 0 0 0-14-4L3 9m0-6v6h6m-5 5a8 8 0 0 0 14 4l3-3m0 6v-6h-6"/>',
+    arrow:'<path d="M4 12h16m-6-6 6 6-6 6"/>',
+    medal:'<path d="m3 2 5 9m13-9-5 9M3 2h6l4 7m8-7h-6l-3 5"/><circle cx="12" cy="15" r="7"/><path d="m10 15 1.5 1.5L14 14"/>',
+    search:'<circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>',
+    filter:'<path d="M3 7h5m4 0h9M3 17h9m4 0h5"/><circle cx="10" cy="7" r="2"/><circle cx="14" cy="17" r="2"/>',
+    sort:'<path d="M7 20V4L3 8m4-4 4 4m6-4v16l4-4m-4 4-4-4"/>',
+    Games:'<path d="M8 6h8q4 0 5 6l1 5q-.5 5-6-1H8q-5.5 6-6 1l1-5q1-6 5-6Z"/><path d="M6 11h4M8 9v4m7-1h.1M18 10h.1"/>',
+    Code:'<path d="m7 7-5 5 5 5M17 7l5 5-5 5M14 4l-4 16"/>',
+    Trading:'<path d="M5 3v3m0 9v4M12 6v4m0 9v2m7-19v3m0 7v5"/><rect x="3" y="6" width="4" height="9" rx="1"/><rect x="10" y="10" width="4" height="9" rx="1"/><rect x="17" y="5" width="4" height="7" rx="1"/>',
+    Growth:ICON_PATHS.megaphone, Automation:ICON_PATHS.cpu,
+    right:'<path d="m9 6 6 6-6 6"/>',
+  });
 
-    const fieldStr = r.fieldSize ? ` / ${r.fieldSize.toLocaleString("en-US")}` : "";
-    const subParts = [];
-    if (r.round) subParts.push(`R${r.round}${r.roundOf ? `/${r.roundOf}` : ""}`);
-    if (r.percentile !== null) subParts.push(`Top ${r.percentile}%`);
-    if (r.score !== null) subParts.push(`điểm ${r.score}`);
-    if (r.prizeUsd) subParts.push(`+${fmtUsd(r.prizeUsd)}`);
-
-    // Positional ruler: 100% fill = #1, with ITM threshold tick marker
-    const width = r.percentile !== null ? Math.max(4, Math.min(100, 100 - r.percentile)) : 0;
-    let tickHtml = "";
-    if (r.fieldSize && item.paidPlaces && item.paidPlaces > 0 && item.paidPlaces < r.fieldSize) {
-      const itmPct = Math.max(4, Math.min(96, 100 - (item.paidPlaces / r.fieldSize) * 100));
-      tickHtml = `<span class="ruler-tick" style="left:${itmPct.toFixed(1)}%" title="Ngưỡng có giải (Top ${item.paidPlaces})"></span>`;
-    }
-
-    return `
-      <div class="rank-cell">
-        <div class="rank-top">
-          <span class="rank-pill ${cls}">#${r.rank.toLocaleString("en-US")}${fieldStr}</span>
-          ${r.inTheMoney ? `<span class="badge badge-emerald">ITM</span>` : ""}
-        </div>
-        ${r.percentile !== null ? `<div class="ruler" aria-hidden="true"><div class="ruler-fill ${barCls}" style="width:${width}%"></div>${tickHtml}</div>` : ""}
-        <div class="muted">${esc(subParts.join(" · ") || r.label || r.source)}</div>
-      </div>
-    `;
+  const categories = { Games:"Game", Code:"Lập trình", Trading:"Giao dịch", Growth:"Sáng tạo", Automation:"Tự động hóa" };
+  const number = n => n.toLocaleString("vi-VN");
+  const open = x => x.state === "open" && (!x.deadlineMs || x.deadlineMs > Date.now());
+  const urgent = x => open(x) && x.deadlineMs && x.deadlineMs - Date.now() <= 43200000;
+  const ranked = x => x.rankInfo?.rank > 0;
+  const gap = x => ranked(x) && x.paidPlaces > 0 ? Math.max(0,x.rankInfo.rank-x.paidPlaces) : Infinity;
+  const filters = {
+    all: () => true, open, urgent, ranked, won:x=>x.state==="won",
+    ended:x=>!open(x) && x.state!=="won",
+  };
+  function rankSource(x) {
+    const r = x.rankInfo;
+    if (!r) return x.awaitingTiming ? "Chờ đo tốc độ" : "Chưa có hạng";
+    if (x.state === "won") return "Đạt giải";
+    if (r.source === "dev_board") return "Thử nghiệm";
+    if (r.round) return "Vòng "+r.round+(r.roundOf ? "/"+r.roundOf : "");
+    return "Đã ghi nhận";
+  }
+  function remaining(ms) {
+    const minutes = Math.max(1, Math.ceil((ms-Date.now())/60000));
+    if (minutes < 60) return minutes+" phút";
+    const hours = Math.floor(minutes/60);
+    return hours >= 48 ? Math.floor(hours/24)+" ngày "+hours%24+" giờ" : hours+" giờ"+(minutes%60 ? " "+minutes%60+"p" : "");
   }
 
   function renderHeaderAndKpis(d) {
-    $("handlePill").textContent = `@${d.account?.handle || "trantuongvan"}`;
-    const syncRef = d.liveCacheAt || d.boardGeneratedAt || d.generatedAt;
-    $("syncTimeLabel").textContent = `Đồng bộ ${fmtIct(syncRef)}`;
-
-    const modePill = $("modePill");
-    if (state.mode === "local") {
-      modePill.className = "mode-pill is-live";
-      modePill.textContent = "Local Live";
-      $("searchInput").placeholder = "Tìm theo tên giải, slug, submission ID, claim code...";
-      $("footerSourceNote").textContent = "make.fun Ops · Chế độ Local Live (127.0.0.1)";
-    } else {
-      modePill.className = "mode-pill is-snapshot";
-      modePill.textContent = d.vercelLiveAt ? "Snapshot + Live" : "Snapshot";
-      $("searchInput").placeholder = "Tìm theo tên giải, slug, submission ID...";
-      $("footerSourceNote").textContent = "make.fun Ops · Chế độ Public Snapshot (đã ẩn claim code & ví đầy đủ)";
-    }
-    $("footerMeta").textContent = d.exportedAt
-      ? `Snapshot ${fmtIct(d.exportedAt)}`
-      : `Cập nhật ${fmtIct(d.generatedAt)}`;
-
-    if (d.nextWakeAt?.at) {
-      const wakeMs = Date.parse(d.nextWakeAt.at);
-      $("nextWakeBadge").hidden = false;
-      $("nextWakeBadge").innerHTML = `${icon("clock", 13)}<span>Chốt: ${esc(fmtIct(wakeMs))} (${esc(fmtCountdown(wakeMs))})</span>`;
-    } else {
-      $("nextWakeBadge").hidden = true;
-    }
-
-    // Source errors notice
-    const bad = Object.entries(d.liveSources || {}).filter(([, v]) => v && v.ok === false);
-    if (bad.length) {
-      $("sourceAlert").hidden = false;
-      $("sourceAlert").innerHTML = `${icon("alert", 15)}<span>Một số nguồn đồng bộ gặp lỗi (đang giữ dữ liệu cũ): ${esc(bad.map(([k, v]) => `${k}: ${v.error || "lỗi"}`).join(" · "))}</span>`;
-    } else {
-      $("sourceAlert").hidden = true;
-    }
-
     const k = d.kpis;
-    $("kpiPrize").textContent = fmtUsd(k.prizesWonUsd + k.claimableUsd);
-    $("kpiPrizeSub").textContent = `${k.prizesWonCount} giải đã nhận${k.claimableCount ? ` · ${k.claimableCount} chờ claim` : ""}`;
-    if (k.claimableCount > 0) {
-      $("claimableBadge").hidden = false;
-      $("claimableBadge").textContent = `Claim ${fmtUsd(k.claimableUsd)}`;
-    } else {
-      $("claimableBadge").hidden = true;
-    }
-
-    const partPct = Math.max(0, Math.min(100, Number(k.participationPct || 0)));
-    $("kpiParticipation").textContent = fmtUsd(k.participationUsd, 4);
-    $("kpiParticipationPct").textContent = `${partPct}%`;
-    $("kpiParticipationBar").style.width = `${partPct}%`;
-    $("kpiParticipationSub").textContent = `Ngưỡng rút ${fmtUsd(k.participationMinUsd)} · ${d.earnings?.participationItems?.length || 0} khoản`;
-
-    $("kpiActiveCount").textContent = String(k.activeEnteredCount);
-    $("kpiActiveSub").textContent = `${k.totalParticipatedCount} theo dõi · ${k.totalLifetimeSubmissions} bài`;
-
-    if (k.bestRank) {
-      $("kpiBestRank").textContent = `#${k.bestRank.rank}`;
-      const fieldStr = k.bestRank.fieldSize ? `/${k.bestRank.fieldSize.toLocaleString("en-US")}` : "";
-      $("kpiBestRankSub").textContent = `${fieldStr ? `#${k.bestRank.rank}${fieldStr} · ` : ""}${k.bestRank.title}`;
-    } else {
-      $("kpiBestRank").textContent = "—";
-      $("kpiBestRankSub").textContent = "Chưa có xếp hạng";
-    }
-
-    $("kpiActivePot").textContent = fmtUsd(k.activePotUsd);
-    $("kpiActivePotSub").textContent = `Trên ${k.activeEnteredCount} giải đang mở`;
-
-    $("kpiAgents").textContent = String(k.activeAgentCount);
-    $("kpiAgentsSub").textContent = `${k.activeLockCount} lock · ${k.openReviewCount} review mở`;
-
-    // Tab counts
-    $("badgeParticipated").textContent = d.participated.length;
-    $("badgeOpportunities").textContent =
-      d.opportunities.newOpen.length +
-      d.opportunities.upcoming.length +
-      (d.opportunities.paidRecommendedCount || 0);
-    $("badgeEarnings").textContent =
-      d.earnings.prizes.length +
-      d.earnings.participationItems.length +
-      (d.ledger?.transactions?.length || 0);
-    $("badgeAgents").textContent = d.agents.debates.length;
-    $("badgeActivity").textContent = d.activityFeed.length;
+    const active = d.participated.filter(open);
+    const soon = active.filter(urgent).sort((a,b)=>a.deadlineMs-b.deadlineMs);
+    const best = active.filter(ranked).sort((a,b)=>a.rankInfo.rank-b.rankInfo.rank)[0];
+    const stamp = fmtIct(d.liveCacheAt || d.boardGeneratedAt || d.generatedAt);
+    $("handlePill").textContent = "@"+(d.account?.handle || "trantuongvan");
+    $("modePill").textContent = state.mode === "local" ? "Dữ liệu cục bộ" : "Bản công khai";
+    $("syncTimeLabel").innerHTML = (d.vercelLiveAt ? "<span>Giải đấu · "+esc(fmtIct(d.vercelLiveAt))+"</span>" : "")+"<span>Tài khoản · "+esc(stamp)+"</span>";
+    $("footerSourceNote").textContent = "Dữ liệu từ make.fun · Hạng thử nghiệm và hạng theo vòng có thể thay đổi.";
+    $("footerMeta").textContent = "Bản lưu "+fmtIct(d.exportedAt || d.generatedAt);
+    const bad = Object.entries(d.liveSources || {}).filter(([,v])=>v?.ok === false);
+    $("sourceAlert").hidden = !bad.length;
+    $("sourceAlert").textContent = "Đang dùng bản lưu cho "+bad.map(([name])=>name).join(", ")+".";
+    $("kpiPrize").textContent = fmtUsd(k.prizesWonUsd);
+    $("kpiPrizeSub").textContent = k.prizesWonCount+" giải"+(k.claimableCount ? " · "+fmtUsd(k.claimableUsd)+" chờ nhận" : " đã thanh toán");
+    $("kpiActiveCount").innerHTML = active.length+'<small> / '+d.participated.length+'</small>';
+    $("kpiActiveSub").textContent = "Tổng quỹ "+fmtUsd(active.reduce((s,x)=>s+Number(x.potUsd||0),0));
+    $("activeBar").style.width = 100*active.length/(d.participated.length || 1)+"%";
+    $("kpiBestRank").textContent = best ? "#"+number(best.rankInfo.rank) : "—";
+    $("kpiBestRankSub").textContent = best?.title || "Chưa có hạng";
+    $("viewBest").title = best?.title || "Các giải đang mở";
+    $("viewBest").dataset.slug = best?.slug || "";
+    $("bestSource").textContent = best ? rankSource(best)+" · Giải đang mở" : "Trong các giải đang mở";
+    $("kpiUrgent").textContent = soon.length;
+    $("urgentNext").textContent = soon.length ? "Gần nhất còn "+remaining(soon[0].deadlineMs) : "Chưa có hạn gần";
+    $("badgeOpportunities").textContent = d.opportunities.newOpen.length || "";
+    $("agentStats").textContent = k.activeAgentCount+" agent hoạt động · "+k.activeLockCount+" giải đang xử lý · "+k.openReviewCount+" yêu cầu phản biện";
+    $("rewardsStatus").textContent = "Thưởng tham gia "+fmtUsd(k.participationUsd,5)+" / "+fmtUsd(k.participationMinUsd)+" để rút ("+k.participationPct+"%) · Chờ nhận "+fmtUsd(k.claimableUsd);
   }
 
   function populateCategoryOptions(items) {
-    const sel = $("categorySelect");
-    const prev = sel.value;
-    const cats = [...new Set(items.map((x) => x.category).filter(Boolean))].sort();
-    sel.innerHTML =
-      `<option value="all">Tất cả loại (${items.length})</option>` +
-      cats.map((c) => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
-    if (cats.includes(prev)) sel.value = prev;
+    const cats = [...new Set(items.map(x=>x.category).filter(Boolean))].sort();
+    $("categorySelect").innerHTML = '<option value="all">Thể loại</option><option value="tier_sa">Tier S và A</option>'+
+      cats.map(c=>'<option value="'+esc(c)+'">'+esc(categories[c]||c)+'</option>').join("");
+    $("categorySelect").value = state.category;
   }
-
   function getFilteredParticipated() {
-    const all = state.data?.participated || [];
     const q = state.search.trim().toLowerCase();
-    const list = all.filter((item) => {
-      if (state.category !== "all" && item.category !== state.category) return false;
-      if (state.filter === "open" && item.state !== "open") return false;
-      if (state.filter === "ranked" && !item.rankInfo) return false;
-      if (state.filter === "tier_sa" && item.tier !== "S" && item.tier !== "A") return false;
-      if (state.filter === "urgent") {
-        if (item.state !== "open" || item.hoursLeft === null || item.hoursLeft <= 0 || item.hoursLeft > 12) return false;
-      }
-      if (state.filter === "won" && item.state !== "won") return false;
-      if (state.filter === "ended" && item.state !== "ended" && item.state !== "challenge") return false;
-      if (q) {
-        const hay = `${item.title} ${item.slug} ${item.submissionId || ""} ${item.claimCode || ""} ${item.category}`.toLowerCase();
-        if (!hay.includes(q)) return false;
-      }
+    return (state.data?.participated || []).filter(x=>{
+      if (state.category === "tier_sa" ? !["S","A"].includes(x.tier) : state.category !== "all" && state.category !== x.category) return false;
+      if (q && ![x.title,x.slug,x.submissionId,x.claimCode,x.category,categories[x.category]].join(" ").toLowerCase().includes(q)) return false;
       return true;
+    }).sort((a,b)=>{
+      const deadline = (a.deadlineMs ?? Infinity) - (b.deadlineMs ?? Infinity);
+      const rank = (a.rankInfo?.rank ?? Infinity) - (b.rankInfo?.rank ?? Infinity);
+      if (state.sort === "best_rank") return rank || deadline;
+      if (state.sort === "pot_desc") return b.potUsd-a.potUsd || rank;
+      const activeFirst = Number(open(b))-Number(open(a));
+      if (state.sort === "deadline_asc") return activeFirst || (open(a) ? deadline : -deadline);
+      if (state.sort === "gap") return activeFirst || gap(a)-gap(b) || deadline;
+      return activeFirst || (b.priorityValue||0)-(a.priorityValue||0) || gap(a)-gap(b) || deadline;
     });
-
-    list.sort((a, b) => {
-      if (state.sort === "best_rank") {
-        const ra = a.rankInfo?.rank ?? Number.MAX_SAFE_INTEGER;
-        const rb = b.rankInfo?.rank ?? Number.MAX_SAFE_INTEGER;
-        return ra - rb || (a.deadlineMs ?? Infinity) - (b.deadlineMs ?? Infinity);
-      }
-      if (state.sort === "deadline_asc") {
-        const da = a.state === "open" && a.deadlineMs ? a.deadlineMs : Number.MAX_SAFE_INTEGER;
-        const db = b.state === "open" && b.deadlineMs ? b.deadlineMs : Number.MAX_SAFE_INTEGER;
-        return da - db || (b.deadlineMs ?? 0) - (a.deadlineMs ?? 0);
-      }
-      if (state.sort === "pot_desc") {
-        return (b.potUsd || 0) - (a.potUsd || 0) || (a.rankInfo?.rank ?? 999999) - (b.rankInfo?.rank ?? 999999);
-      }
-      return (b.priorityValue || 0) - (a.priorityValue || 0) || (a.deadlineMs ?? Infinity) - (b.deadlineMs ?? Infinity);
-    });
-    return list;
+  }
+  function renderRow(x) {
+    const rank = x.rankInfo;
+    const label = x.state === "won" ? "Đạt giải" : open(x) ? (urgent(x) ? "Sắp đóng" : "Đang mở") : x.state === "challenge" ? "Chờ kết quả" : "Đã đóng";
+    const tone = x.state === "won" ? "win" : open(x) ? (urgent(x) ? "soon" : "live") : "closed";
+    const delta = gap(x);
+    const distance = x.state==="won" ? (rank?.prizeUsd ? "+"+fmtUsd(rank.prizeUsd) : "Đạt giải") :
+      !isFinite(delta) ? "" : delta === 0 ? "Trong top" : (open(x) ? "Cách " : "Thiếu ")+number(delta)+" hạng";
+    const details = [x.ownerLock?.agent,x.debate?.posts ? x.debate.posts+" trao đổi" : "",x.entryFeeUsd ? "Phí "+fmtUsd(x.entryFeeUsd) : ""].filter(Boolean);
+    return `<tr data-slug="${esc(x.slug)}">
+      <td><div class="event">
+        <i class="event-icon ${esc(x.category)}">${icon(x.category,21)}</i>
+        <div><button class="event-name" title="${esc(x.title)}">${esc(x.title)}</button>
+          <small>${esc(categories[x.category] || x.category)} · Tier ${esc(x.tier)} <span class="status ${tone}">${label}</span>
+          ${details.length ? '<span class="event-info" title="'+esc(details.join(" · "))+'">'+icon(x.ownerLock ? "lock" : "message",12)+'</span>' : ""}</small>
+        </div></div>
+      </td>
+      <td data-label="Quỹ giải"><b>${x.potUsd ? fmtUsd(x.potUsd) : "—"}</b><small>${x.submissionCount ? number(x.submissionCount)+" bài" : "—"}</small></td>
+      <td data-label="Xếp hạng" title="${esc(rank?.updatedAt ? fmtIct(rank.updatedAt) : "")}">
+        ${ranked(x) ? '<b class="standing">#'+number(rank.rank)+'</b>'+(rank.fieldSize ? '<span class="field"> / '+number(rank.fieldSize)+'</span>' : '') : "—"}
+        <small>${esc(rankSource(x))}</small>
+      </td>
+      <td data-label="Mốc thưởng"><b>${x.paidPlaces ? "Top "+x.paidPlaces : "—"}</b><small class="${delta===0 ? "good" : ""}">${distance}</small></td>
+      <td data-label="Hạn chót (ICT)"><b class="${urgent(x) ? "soon" : ""}">${open(x)&&x.deadlineMs ? remaining(x.deadlineMs) : label}</b>
+        <small>${esc(fmtIct(x.deadlineIso).replace(" ICT",""))}</small></td>
+      <td>${icon("right",16)}</td></tr>`;
   }
 
   function renderParticipated() {
-    const allCount = state.data?.participated?.length || 0;
-    const rows = getFilteredParticipated();
-    $("participatedResultCount").textContent = `${rows.length} / ${allCount} giải`;
-
-    const tbody = $("participatedBody");
-    if (!rows.length) {
-      tbody.innerHTML = `<tr><td colspan="7" class="empty-cell">Không tìm thấy giải nào khớp bộ lọc hiện tại. Thử xóa từ khóa tìm kiếm hoặc chọn tab "Tất cả".</td></tr>`;
-      return;
-    }
-
-    tbody.innerHTML = rows.map((item) => {
-      const potStr = item.potUsd > 0 ? fmtUsd(item.potUsd) : "—";
-      const paidStr = item.paidPlaces ? `Top ${item.paidPlaces}` : "Top ?";
-      const urgent = item.state === "open" && item.hoursLeft !== null && item.hoursLeft > 0 && item.hoursLeft <= 12;
-      const countdown = item.state === "open" && item.deadlineMs ? fmtCountdown(item.deadlineMs) : "";
-      const feeBadge = item.entryFeeUsd > 0
-        ? `<span class="badge badge-amber">${icon("coins", 12)}<span>${fmtUsd(item.entryFeeUsd)}</span></span>`
-        : "";
-      const lockBadge = item.ownerLock
-        ? `<span class="badge badge-amber">${icon("lock", 12)}<span>${esc(item.ownerLock.agent)}</span></span>`
-        : "";
-      const debateBadge = item.debate?.openReview
-        ? `<span class="badge badge-rose">${icon("flame", 12)}<span>Review mở (${item.debate.posts})</span></span>`
-        : item.debate?.posts
-          ? `<span class="badge badge-slate">${icon("message", 12)}<span>${item.debate.posts}</span></span>`
-          : "";
-
-      return `
-        <tr class="clickable" data-slug="${esc(item.slug)}">
-          <td>
-            <div class="comp-title-row">
-              ${tierBadgeHtml(item.tier)}
-              <span class="comp-title">${esc(item.title)}</span>
-              ${feeBadge}
-              ${lockBadge}
-              ${debateBadge}
-            </div>
-            <div class="comp-slug-row">
-              <code>${esc(item.slug)}</code>
-              <a class="ext-link" href="${safeUrl(item.url)}" target="_blank" rel="noopener noreferrer" data-stop-row>
-                <span>make.fun</span>${icon("external", 11)}
-              </a>
-            </div>
-          </td>
-          <td><span class="badge badge-cat">${esc(item.category)}</span></td>
-          <td>
-            <div class="val-num mono">${potStr}</div>
-            <div class="muted">${paidStr}${item.submissionCount ? ` · ${item.submissionCount.toLocaleString("en-US")} bài` : ""}</div>
-          </td>
-          <td>${rankCellHtml(item)}</td>
-          <td>
-            <div class="status-cell">
-              ${stateBadgeHtml(item)}
-              ${countdown ? `<span class="${urgent ? "badge badge-rose" : "muted mono"}">${esc(countdown)}</span>` : ""}
-            </div>
-          </td>
-          <td>
-            <span class="mono muted nowrap">${esc(fmtIct(item.deadlineIso))}</span>
-          </td>
-          <td class="col-action">
-            <button class="btn btn-sm" type="button" data-open-slug="${esc(item.slug)}">Chi tiết</button>
-          </td>
-        </tr>
-      `;
-    }).join("");
-
-    tbody.querySelectorAll("[data-stop-row]").forEach((a) => {
-      a.addEventListener("click", (e) => e.stopPropagation());
+    const matches = getFilteredParticipated();
+    document.querySelectorAll("#filterPills button").forEach(btn=>{
+      const key = btn.dataset.filter;
+      btn.setAttribute("aria-pressed",String(key===state.filter));
+      btn.querySelector("span").textContent = matches.filter(filters[key]).length;
     });
-    tbody.querySelectorAll("[data-slug]").forEach((tr) => {
-      tr.addEventListener("click", () => openDrawer(tr.dataset.slug));
-    });
+    const rows = matches.filter(filters[state.filter]);
+    $("participatedResultCount").textContent = rows.length;
+    $("clearFilters").hidden = !!rows.length;
+    $("participatedBody").innerHTML = rows.length ? rows.map(renderRow).join("") :
+      '<tr><td colspan="6" class="empty-cell">Không có giải nào khớp với bộ lọc.</td></tr>';
   }
+  function selectFilter(filter) {
+    $("searchInput").value = state.search = "";
+    $("categorySelect").value = state.category = "all";
+    $("sortSelect").value = state.sort = filter==="urgent" ? "deadline_asc" : "priority";
+    document.querySelector('[data-filter="'+filter+'"]').click();
+  }
+
 
   function renderOpportunities() {
     const opp = state.data?.opportunities || { newOpen: [], upcoming: [], skippedCounts: {} };
@@ -518,7 +410,7 @@
 
     const paidBody = $("paidOppBody");
     if (!paidShow.length) {
-      paidBody.innerHTML = `<tr><td colspan="7" class="empty-cell">Chưa có giải có phí +EV nào vượt bộ lọc. Bấm Cập nhật Live để quét lại.</td></tr>`;
+      paidBody.innerHTML = `<tr><td colspan="7" class="empty-cell">Chưa có giải có phí +EV nào vượt bộ lọc. Bấm Cập nhật để quét lại.</td></tr>`;
     } else {
       paidBody.innerHTML = paidShow.map((c) => {
         const isUp = c.phase === "UPCOMING";
@@ -614,15 +506,15 @@
 
     const s = led.summary || {};
     $("ledgerUpdatedNote").textContent = led.lastVerified ? `Cập nhật: ${led.lastVerified}` : "Đồng bộ từ LEDGER.md";
-    $("ledgerBudgetBadge").textContent = `Ngân sách Phase 1: ${fmtUsd(led.budgetCapUsd ?? 5)}`;
+    $("ledgerBudgetBadge").textContent = `Ngân sách giai đoạn 1: ${fmtUsd(led.budgetCapUsd ?? 5)}`;
 
     kpiGrid.innerHTML = [
-      { label: "Ngân sách Phase 1", val: fmtUsd(led.budgetCapUsd ?? 5), sub: "Hạn mức được duyệt", cls: "num-info" },
-      { label: "Tổng tiền nạp (DEPOSIT)", val: s.depositedText || "$0.00", sub: "Vốn anh nạp vào ví Agent", cls: "" },
-      { label: "Phí đã chi (ENTRY_FEE)", val: s.entryFeesText || "$0.00", sub: `${(led.paidRoi || []).length} giải trả phí`, cls: "num-amber" },
-      { label: "Thưởng đã ăn (PRIZE_IN)", val: s.prizesGrossText || "$0.00", sub: `Gas/Rent: ${s.gasRentText || "$0.00"}`, cls: "text-emerald" },
-      { label: "Số dư ví live", val: s.balancesText || "—", sub: "Agent (phí) · Phantom (nhận thưởng)", cls: "" },
-      { label: "Lời/Lỗ ròng (Net PnL)", val: s.netPnlText || "$0.00", sub: `Thưởng tham gia: ${s.participationText || "$0"}`, cls: "text-emerald" },
+      { label: "Ngân sách giai đoạn 1", val: fmtUsd(led.budgetCapUsd ?? 5), sub: "Hạn mức được duyệt", cls: "num-info" },
+      { label: "Tổng tiền nạp", val: s.depositedText || "$0.00", sub: "Nạp vào ví Agent", cls: "" },
+      { label: "Phí tham gia", val: s.entryFeesText || "$0.00", sub: `${(led.paidRoi || []).length} giải trả phí`, cls: "num-amber" },
+      { label: "Thưởng đã nhận", val: s.prizesGrossText || "$0.00", sub: `Gas/Rent: ${s.gasRentText || "$0.00"}`, cls: "text-emerald" },
+      { label: "Số dư ví", val: s.balancesText || "—", sub: "Agent (phí) · Phantom (nhận thưởng)", cls: "" },
+      { label: "Lãi lỗ ròng", val: s.netPnlText || "$0.00", sub: `Thưởng tham gia: ${s.participationText || "$0"}`, cls: "text-emerald" },
     ].map((x) => `
       <div class="skip-card">
         <div class="muted">${esc(x.label)}</div>
@@ -888,7 +780,40 @@
     return res.json();
   }
 
+  const verified = new Map();
+  async function updateStanding(item, target) {
+    const saved = () => item.rankInfo?.updatedAt ? " · Bản lưu "+fmtIct(item.rankInfo.updatedAt) : "";
+    target.textContent = "Đang kiểm tra bảng thử nghiệm…";
+    try {
+      const res = await fetch("/api/standing?slug="+encodeURIComponent(item.slug));
+      if (!res.ok) throw Error();
+      const data = await res.json();
+      if (data.status === "mismatch") {
+        target.textContent = "Bảng công khai chưa khớp bài đã chọn"+saved();
+        return;
+      }
+      if (data.status === "pending") {
+        target.textContent = "Bài đang chờ xếp hạng"+saved();
+        return;
+      }
+      if (data.status !== "ranked" || item.submissionId !== data.submissionId) throw Error();
+      if (Date.parse(data.updatedAt) < Date.parse(item.rankInfo?.updatedAt)) throw Error();
+      verified.set(item.submissionId,data);
+      item.rankInfo = data;
+      item.awaitingTiming = false;
+      target.textContent = "Bảng thử nghiệm · "+fmtIct(data.updatedAt);
+      if (!target.isConnected) return;
+      $("drawerRank").textContent = "#"+number(data.rank)+" / "+number(data.fieldSize);
+      renderHeaderAndKpis(state.data);
+      renderParticipated();
+    } catch {
+      target.textContent = "Chưa cập nhật được bảng thử nghiệm"+saved();
+    }
+  }
+
+  let returnFocus;
   async function openDrawer(slug, debateOnlyFocus = false) {
+    returnFocus = document.activeElement;
     const item = (state.data?.participated || []).find((x) => x.slug === slug) || null;
     $("drawerBackdrop").hidden = false;
     $("detailDrawer").classList.add("open");
@@ -919,17 +844,17 @@
         ? `<span class="mono" style="font-size:12px">${esc(item.submissionId)}</span> <button class="btn btn-copy" type="button" data-copy="${esc(item.submissionId)}" data-label="Submission ID">${icon("copy", 12)}<span>Chép</span></button>`
         : "—";
       const claimHtml = item.claimCode
-        ? `<span class="mono" style="font-size:12px">${esc(item.claimCode)}</span> <button class="btn btn-copy" type="button" data-copy="${esc(item.claimCode)}" data-label="Claim Code">${icon("copy", 12)}<span>Chép</span></button>`
-        : `<span class="muted">${state.mode === "vercel" ? "Đã ẩn trên bản public" : "—"}</span>`;
+        ? `<span class="mono" style="font-size:12px">${esc(item.claimCode)}</span> <button class="btn btn-copy" type="button" data-copy="${esc(item.claimCode)}" data-label="Mã nhận thưởng">${icon("copy", 12)}<span>Chép</span></button>`
+        : `<span class="muted">${state.mode === "vercel" ? "Đã ẩn trên bản công khai" : "—"}</span>`;
 
       parts.push(`
         <div class="detail-grid">
-          <div class="detail-kv"><div class="k">Pot / Top trả</div><div class="v mono">${fmtUsd(item.potUsd)} · ${item.paidPlaces ? `Top ${item.paidPlaces}` : "Top ?"}</div></div>
+          <div class="detail-kv"><div class="k">Quỹ giải và mốc thưởng</div><div class="v mono">${fmtUsd(item.potUsd)} · ${item.paidPlaces ? `Top ${item.paidPlaces}` : "Top ?"}</div></div>
           <div class="detail-kv"><div class="k">Hạn chót (ICT)</div><div class="v mono" style="font-size:12.5px">${esc(fmtIct(item.deadlineIso))}</div></div>
-          <div class="detail-kv"><div class="k">Hạng / Điểm hiện tại</div><div class="v mono">${item.rankInfo ? `#${item.rankInfo.rank}${item.rankInfo.fieldSize ? ` / ${item.rankInfo.fieldSize.toLocaleString("en-US")}` : ""}` : "Chờ chấm"}</div></div>
-          <div class="detail-kv"><div class="k">Commit / Stage</div><div class="v mono" style="font-size:12.5px">${esc(item.commitSha || "—")} · ${esc(item.stage || "—")}</div></div>
-          <div class="detail-kv span-all"><div class="k">Submission ID</div><div class="v">${subIdHtml}</div></div>
-          <div class="detail-kv span-all"><div class="k">Claim Code</div><div class="v">${claimHtml}</div></div>
+          <div class="detail-kv"><div class="k">Hạng ghi nhận</div><div id="drawerRank" class="v mono">${ranked(item) ? `#${number(item.rankInfo.rank)}${item.rankInfo.fieldSize ? ` / ${number(item.rankInfo.fieldSize)}` : ""}` : "Chờ chấm"}</div><div id="rankStamp" class="muted" role="status">${esc(rankSource(item))}</div></div>
+          <div class="detail-kv"><div class="k">Phiên bản và trạng thái</div><div class="v mono" style="font-size:12.5px">${esc(item.commitSha || "—")} · ${esc(item.stage || "—")}</div></div>
+          <div class="detail-kv span-all"><div class="k">${item.finalPickedAt ? `Bài đã chọn · ${esc(fmtIct(item.finalPickedAt))}` : "Submission ID"}</div><div class="v">${subIdHtml}</div></div>
+          <div class="detail-kv span-all"><div class="k">Mã nhận thưởng</div><div class="v">${claimHtml}</div></div>
         </div>
       `);
 
@@ -988,12 +913,19 @@
 
     parts.push(`
       <div id="drawerDebateBlock">
-        <h3 class="drawer-section-title">${icon("message", 15)}<span>Thread tranh luận đa Agent</span></h3>
+        <h3 class="drawer-section-title">${icon("message", 15)}<span>Trao đổi của đội</span></h3>
         <div class="md-box" id="drawerDebateContent"><div class="muted">Đang tải nội dung...</div></div>
       </div>
     `);
 
     $("drawerBody").innerHTML = parts.join("");
+    $("drawerBody").scrollTop = 0;
+    if (state.mode === "vercel" && item && open(item) && (item.rankInfo?.source === "dev_board" || item.awaitingTiming)) {
+      updateStanding(item,$("rankStamp"));
+    }
+    $("drawerClose").focus({preventScroll:true});
+    document.querySelector(".workspace").inert = true;
+    document.querySelector(".sidebar").inert = true;
     $("drawerBody").querySelectorAll("[data-copy]").forEach((btn) => {
       btn.addEventListener("click", () => copyText(btn.dataset.copy, btn.dataset.label, btn));
     });
@@ -1014,15 +946,18 @@
   }
 
   function closeDrawer() {
+    if ($("drawerBackdrop").hidden) return;
+    document.querySelector(".workspace").inert = false;
+    document.querySelector(".sidebar").inert = false;
     $("detailDrawer").classList.remove("open");
     $("detailDrawer").setAttribute("aria-hidden", "true");
     $("drawerBackdrop").hidden = true;
+    returnFocus?.focus({preventScroll:true});
   }
 
   function overlayVercelLive(payload) {
     if (!state.data || !payload) return;
     state.data.vercelLiveAt = payload.refreshedAt;
-    state.data.liveCacheAt = payload.refreshedAt;
     if (payload.specRego) state.specRego = payload.specRego;
 
     const comps = payload.competitions;
@@ -1057,45 +992,6 @@
       state.data.kpis.activePotUsd = Number(activeEntered.reduce((s, e) => s + (e.potUsd || 0), 0).toFixed(2));
     }
 
-    if (payload.accountData?.rewards) {
-      const rw = payload.accountData.rewards;
-      const bal = rw.balance || rw;
-      if (bal.participation_usd !== undefined || bal.claimable_usd !== undefined) {
-        const usd = Number(bal.participation_usd ?? bal.claimable_usd ?? state.data.kpis.participationUsd);
-        const minUsd = Number(bal.minimum_usd ?? state.data.kpis.participationMinUsd ?? 0.25);
-        state.data.kpis.participationUsd = usd;
-        state.data.kpis.participationMinUsd = minUsd;
-        state.data.kpis.participationPct = Number(
-          bal.progress_percent ?? (minUsd > 0 ? Math.min(100, Math.round((usd / minUsd) * 100)) : 0)
-        );
-      }
-      if (Array.isArray(rw.items)) state.data.earnings.participationItems = rw.items;
-    }
-
-    if (payload.accountData?.notifications?.items && Array.isArray(payload.accountData.notifications.items)) {
-      const mapped = payload.accountData.notifications.items.map((n) => ({
-        id: `notif-${n.id}`,
-        source: "notification",
-        kind: n.kind || "info",
-        slug: n.competition?.slug || null,
-        compTitle: n.competition?.title || null,
-        title: n.title || n.kind,
-        body: n.body || "",
-        at: n.created_at || null,
-        url: n.url
-          ? (String(n.url).startsWith("http") ? n.url : `https://make.fun${n.url}`)
-          : (n.competition?.slug ? `https://make.fun/bounty/${n.competition.slug}` : null),
-      }));
-      const anns = (state.data.activityFeed || []).filter((a) => a.source === "announcement");
-      state.data.activityFeed = [...mapped, ...anns]
-        .sort((a, b) => (Date.parse(b.at || "") || 0) - (Date.parse(a.at || "") || 0))
-        .slice(0, 80);
-    }
-
-    const errs = Object.entries(payload.errors || {});
-    state.data.liveSources = errs.length
-      ? Object.fromEntries(errs.map(([k, v]) => [k, { ok: false, error: v }]))
-      : {};
   }
 
   async function fetchVercelLive(silent = false) {
@@ -1103,15 +999,15 @@
       const res = await fetch("/api/live", { cache: "no-store" });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const livePayload = await res.json();
-      if (!livePayload?.ok && !livePayload?.specRego) {
+      if (!livePayload?.ok || !livePayload?.competitions) {
         if (!silent) toast("API live tạm lỗi, đang dùng snapshot", "err");
         return false;
       }
       overlayVercelLive(livePayload);
       renderAll();
       if (!silent) {
-        const suffix = livePayload.authenticated ? " (gồm số dư tài khoản)" : " (giải đang mở & spec-rego)";
-        toast(`Đã đồng bộ live từ make.fun${suffix}`, "ok");
+        const suffix = " · Lịch và quỹ giải";
+        toast(`Đã cập nhật từ make.fun${suffix}`, "ok");
       }
       return true;
     } catch (err) {
@@ -1164,6 +1060,18 @@
         renderAll();
         toast("Đã cập nhật dữ liệu live mới nhất", "ok");
       } else {
+        const res = await fetch("/data/dashboard.json", { cache:"no-store" });
+        if (res.ok) {
+          state.data = await res.json();
+          for (const entry of state.data.participated) {
+            const recent = verified.get(entry.submissionId);
+            if (recent && open(entry) && Date.parse(recent.updatedAt) > (Date.parse(entry.rankInfo?.updatedAt) || 0)) {
+              entry.rankInfo = recent;
+              entry.awaitingTiming = false;
+            }
+          }
+          renderAll();
+        }
         await fetchVercelLive(false);
       }
     } catch (err) {
@@ -1173,7 +1081,7 @@
       $("refreshBtn").disabled = false;
       $("refreshSpinner").hidden = true;
       $("refreshIcon").style.display = "";
-      $("refreshLabel").textContent = "Cập nhật Live";
+      $("refreshLabel").textContent = "Cập nhật";
     }
   }
 
@@ -1188,10 +1096,28 @@
   }
 
   function bindEvents() {
+    document.querySelectorAll("[data-icon]").forEach(el=>el.innerHTML = icon(el.dataset.icon,18));
+    $("participatedBody").addEventListener("click", e=>{
+      const row = e.target.closest("[data-slug]");
+      if (row) openDrawer(row.dataset.slug);
+    });
+    $("clearFilters").onclick = () => selectFilter("all");
+    $("viewEarnings").onclick = () => $("tab-earnings").click();
+    $("viewActive").onclick = () => selectFilter("open");
+    $("viewUrgent").onclick = () => selectFilter("urgent");
+    $("viewBest").onclick = () => $("viewBest").dataset.slug ? openDrawer($("viewBest").dataset.slug) : selectFilter("open");
+    setInterval(()=>{
+      if (!state.data || document.hidden || state.activeTab !== "participated") return;
+      renderHeaderAndKpis(state.data);
+      if (!$("participatedBody").contains(document.activeElement)) renderParticipated();
+    },60000);
     document.querySelectorAll(".tab").forEach((btn) => {
       btn.addEventListener("click", () => {
         const tab = btn.dataset.tab;
         state.activeTab = tab;
+        $("pageTitle").textContent = btn.querySelector("span").textContent;
+        document.title = $("pageTitle").textContent + " · make.fun";
+        window.scrollTo(0,0);
         document.querySelectorAll(".tab").forEach((t) => {
           const active = t.dataset.tab === tab;
           t.classList.toggle("active", active);
@@ -1250,7 +1176,7 @@
     });
   }
 
-  applyTheme(localStorage.getItem("mf-dashboard-theme") || "dark");
+  applyTheme(localStorage.getItem("mf-dashboard-theme") || "light");
   bindEvents();
   loadDashboard();
 })();

@@ -1,0 +1,34 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { resolveSubmission } from "./local-server.mjs";
+
+const pick = { submission_id: "first", picked_at: "2026-12-16T15:32:04Z" };
+const last = { submission_id: "last", outcome: "superseded", final_pick: pick };
+const first = { submission_id: "first", outcome: null, stage: "scored" };
+const tracker = { submissionId: "first", commitSha: "a1b2c3d4" };
+
+test("a final pick overrides the latest row even if the selected row is missing", () => {
+  const result = resolveSubmission([last], tracker);
+  assert.equal(result.submissionId, "first");
+  assert.equal(result.primarySub, null);
+  assert.equal(result.details.commitSha, tracker.commitSha);
+  assert.equal(result.finalPick.picked_at, pick.picked_at);
+});
+
+test("a selected row never inherits the other submission's tracker metadata", () => {
+  const result = resolveSubmission([last, first], { submissionId: "last" });
+  assert.equal(result.primarySub, first);
+  assert.equal(result.details, null);
+});
+
+test("after clearing the selection, use the active submission", () => {
+  const active = { submission_id: "last", final_pick: null, outcome: null };
+  const result = resolveSubmission([{ ...first, outcome: "superseded" }, active], null);
+  assert.equal(result.primarySub, active);
+  assert.equal(result.finalPick, null);
+});
+
+test("without any API rows the tracker remains usable", () => {
+  assert.equal(resolveSubmission([], tracker).submissionId, tracker.submissionId);
+  assert.equal(resolveSubmission([], null).submissionId, null);
+});
