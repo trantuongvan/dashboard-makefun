@@ -127,7 +127,7 @@
 
       <button class="tab" role="tab" id="tab-earnings" data-tab="earnings" aria-selected="false" aria-controls="panel-earnings">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1" /><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4" /></svg>
-        <span>Tiền thưởng</span>
+        <span>Tiền thưởng &amp; Thu chi</span>
         <span class="tab-badge mono" id="badgeEarnings">0</span>
       </button>
 
@@ -275,8 +275,97 @@
       </div>
     </section>
 
-    <!-- TAB 3: Earnings -->
+    <!-- TAB 3: Earnings & Ledger -->
     <section class="panel" id="panel-earnings" role="tabpanel" aria-labelledby="tab-earnings">
+      <div class="section-block">
+        <div class="section-head">
+          <div class="section-title-group">
+            <h2>Sổ cái Thu Chi &amp; Quản lý Vốn (Tiền Vô / Tiền Ra)</h2>
+            <span class="muted" id="ledgerUpdatedNote">Đồng bộ từ LEDGER.md</span>
+          </div>
+          <span class="desk-pill mono" id="ledgerBudgetBadge">Budget: $5.00</span>
+        </div>
+        <div class="skip-grid" id="ledgerKpiGrid" style="margin-bottom:14px"></div>
+
+        <div class="section-head">
+          <div class="section-title-group">
+            <h3>Nhật ký giao dịch (Tiền Vô / Tiền Ra)</h3>
+            <span class="muted" id="ledgerTxSummary"></span>
+          </div>
+        </div>
+        <div class="table-wrap" style="margin-bottom:16px">
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>TX #</th>
+                  <th>Thời gian</th>
+                  <th>Loại</th>
+                  <th>Giải / Nguồn</th>
+                  <th>Ví</th>
+                  <th>USDC</th>
+                  <th>SOL</th>
+                  <th>Số dư Agent</th>
+                  <th>TX / Ghi chú</th>
+                </tr>
+              </thead>
+              <tbody id="ledgerTxBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div>
+            <div class="section-head">
+              <div class="section-title-group">
+                <h3>Hiệu quả Giải Tốn Phí (Paid ROI)</h3>
+                <span class="muted" id="ledgerPaidSummary"></span>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <div class="table-scroll">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Giải</th>
+                      <th>Phí / Gas</th>
+                      <th>Hạng</th>
+                      <th>Thưởng</th>
+                      <th>Ròng / ROI</th>
+                    </tr>
+                  </thead>
+                  <tbody id="ledgerPaidBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="section-head">
+              <div class="section-title-group">
+                <h3>Kế hoạch phân bổ vốn Phase 1</h3>
+                <span class="muted">Nguyên tắc Build-First</span>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <div class="table-scroll">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>#</th>
+                      <th>Mục tiêu</th>
+                      <th>Phí</th>
+                      <th>Kỳ vọng</th>
+                    </tr>
+                  </thead>
+                  <tbody id="ledgerAllocBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <div class="section-block">
         <div class="section-head">
           <div class="section-title-group">

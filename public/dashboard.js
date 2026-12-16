@@ -332,7 +332,10 @@
       d.opportunities.newOpen.length +
       d.opportunities.upcoming.length +
       (d.opportunities.paidRecommendedCount || 0);
-    $("badgeEarnings").textContent = d.earnings.prizes.length + d.earnings.participationItems.length;
+    $("badgeEarnings").textContent =
+      d.earnings.prizes.length +
+      d.earnings.participationItems.length +
+      (d.ledger?.transactions?.length || 0);
     $("badgeAgents").textContent = d.agents.debates.length;
     $("badgeActivity").textContent = d.activityFeed.length;
   }
@@ -594,7 +597,110 @@
     `).join("");
   }
 
+  function renderLedger() {
+    const led = state.data?.ledger;
+    const kpiGrid = $("ledgerKpiGrid");
+    const txBody = $("ledgerTxBody");
+    const paidBody = $("ledgerPaidBody");
+    const allocBody = $("ledgerAllocBody");
+    if (!kpiGrid || !txBody) return;
+
+    if (!led) {
+      $("ledgerUpdatedNote").textContent = "Chưa có dữ liệu LEDGER.md";
+      kpiGrid.innerHTML = "";
+      txBody.innerHTML = `<tr><td colspan="9" class="empty-cell">Chưa có giao dịch nào.</td></tr>`;
+      return;
+    }
+
+    const s = led.summary || {};
+    $("ledgerUpdatedNote").textContent = led.lastVerified ? `Cập nhật: ${led.lastVerified}` : "Đồng bộ từ LEDGER.md";
+    $("ledgerBudgetBadge").textContent = `Ngân sách Phase 1: ${fmtUsd(led.budgetCapUsd ?? 5)}`;
+
+    kpiGrid.innerHTML = [
+      { label: "Ngân sách Phase 1", val: fmtUsd(led.budgetCapUsd ?? 5), sub: "Hạn mức được duyệt", cls: "num-info" },
+      { label: "Tổng tiền nạp (DEPOSIT)", val: s.depositedText || "$0.00", sub: "Vốn anh nạp vào ví Agent", cls: "" },
+      { label: "Phí đã chi (ENTRY_FEE)", val: s.entryFeesText || "$0.00", sub: `${(led.paidRoi || []).length} giải trả phí`, cls: "num-amber" },
+      { label: "Thưởng đã ăn (PRIZE_IN)", val: s.prizesGrossText || "$0.00", sub: `Gas/Rent: ${s.gasRentText || "$0.00"}`, cls: "text-emerald" },
+      { label: "Số dư ví live", val: s.balancesText || "—", sub: "Agent (phí) · Phantom (nhận thưởng)", cls: "" },
+      { label: "Lời/Lỗ ròng (Net PnL)", val: s.netPnlText || "$0.00", sub: `Thưởng tham gia: ${s.participationText || "$0"}`, cls: "text-emerald" },
+    ].map((x) => `
+      <div class="skip-card">
+        <div class="muted">${esc(x.label)}</div>
+        <div class="num mono ${x.cls}" style="font-size:15px;line-height:1.35">${esc(x.val)}</div>
+        <div class="muted">${esc(x.sub)}</div>
+      </div>
+    `).join("");
+
+    const txs = led.transactions || [];
+    $("ledgerTxSummary").textContent = `${txs.length} giao dịch đã ghi nhận`;
+    const typeClsMap = {
+      DEPOSIT: "badge-info",
+      PRIZE_IN: "badge-emerald",
+      ENTRY_FEE: "badge-amber",
+      GAS_RENT: "badge-rose",
+      WITHDRAW: "badge-slate",
+    };
+    if (!txs.length) {
+      txBody.innerHTML = `<tr><td colspan="9" class="empty-cell">Chưa có giao dịch nào.</td></tr>`;
+    } else {
+      txBody.innerHTML = [...txs].reverse().map((tx) => {
+        const bCls = typeClsMap[tx.type] || "badge-slate";
+        const amtCls = String(tx.usdc || "").startsWith("+") ? "text-emerald" : "";
+        return `
+          <tr>
+            <td class="mono muted">#${esc(tx.id)}</td>
+            <td class="mono muted nowrap">${esc(tx.time)}</td>
+            <td><span class="badge ${bCls}">${esc(tx.type)}</span></td>
+            <td><div class="comp-title">${esc(tx.source)}</div></td>
+            <td class="mono muted nowrap">${esc(tx.wallet)}</td>
+            <td class="mono nowrap ${amtCls}"><strong>${esc(tx.usdc)}</strong></td>
+            <td class="mono muted nowrap">${esc(tx.sol)}</td>
+            <td class="mono nowrap"><strong>${esc(tx.balanceUsdc)}</strong></td>
+            <td>
+              <div class="muted">${esc(tx.note)}</div>
+              ${tx.explorerUrl ? `<a class="ext-link" href="${safeUrl(tx.explorerUrl)}" target="_blank" rel="noopener noreferrer"><span>Solana TX</span>${icon("external", 11)}</a>` : ""}
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    const paid = led.paidRoi || [];
+    $("ledgerPaidSummary").textContent = `${paid.length} giải đã vào`;
+    if (!paid.length) {
+      paidBody.innerHTML = `<tr><td colspan="5" class="empty-cell">Chưa vào giải tốn phí nào — sẵn sàng chiến khi nhận vốn Phase 1.</td></tr>`;
+    } else {
+      paidBody.innerHTML = paid.map((r) => `
+        <tr>
+          <td class="mono">${esc(r.slug)}</td>
+          <td class="mono muted nowrap">${esc(r.feeUsd)} · ${esc(r.gas)}</td>
+          <td>${esc(r.status)}</td>
+          <td class="mono text-emerald">${esc(r.prizeUsd)}</td>
+          <td class="mono"><strong>${esc(r.netUsd)}</strong> <span class="muted">${esc(r.roi)}</span></td>
+        </tr>
+      `).join("");
+    }
+
+    const allocs = led.allocations || [];
+    if (!allocs.length) {
+      allocBody.innerHTML = `<tr><td colspan="4" class="empty-cell">Chưa có kế hoạch phân bổ.</td></tr>`;
+    } else {
+      allocBody.innerHTML = allocs.map((a) => `
+        <tr>
+          <td class="mono">${esc(a.priority)}</td>
+          <td>
+            <div class="comp-title">${a.url ? `<a href="${safeUrl(a.url)}" target="_blank" rel="noopener noreferrer">${esc(a.label)}</a>` : esc(a.label)}</div>
+            <div class="muted">${esc(a.strategy)}</div>
+          </td>
+          <td class="mono nowrap"><strong>${esc(a.feeUsd)}</strong><div class="muted">${esc(a.rake)}</div></td>
+          <td class="mono text-emerald">${esc(a.expectedPayout)}</td>
+        </tr>
+      `).join("");
+    }
+  }
+
   function renderEarnings() {
+    renderLedger();
     const e = state.data?.earnings || { prizes: [], claimable: [], participationItems: [], trackerPayoutNotes: [] };
     const acc = state.data?.account || {};
 

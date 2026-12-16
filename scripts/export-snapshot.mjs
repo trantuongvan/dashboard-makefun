@@ -50,7 +50,7 @@ function scrubString(input) {
 function scrubDeep(value, keyName = "", knownWallets = []) {
   if (value === null || value === undefined) return value;
   if (keyName === "claimCode") return null;
-  if (keyName === "agentWallet" || keyName === "ownerWallet" || keyName === "payableWallet") {
+  if (keyName === "agentWallet" || keyName === "ownerWallet" || keyName === "payableWallet" || keyName === "address") {
     return typeof value === "string" ? maskWallet(value) : null;
   }
   if (keyName === "cliPath") return null;

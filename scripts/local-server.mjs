@@ -19,6 +19,7 @@ const PUBLIC_DIR = path.join(DASHBOARD_DIR, "public");
 const ROOT = path.resolve(DASHBOARD_DIR, "..");
 const AGENT_DIR = path.join(ROOT, "agent");
 const TRACKER_PATH = path.join(ROOT, "TRACKER.md");
+const LEDGER_PATH = path.join(ROOT, "LEDGER.md");
 const BOARD_JSON_PATH = path.join(AGENT_DIR, "board.json");
 const ROSTER_DIR = path.join(AGENT_DIR, "roster");
 const LOCKS_DIR = path.join(AGENT_DIR, "locks");
@@ -541,6 +542,166 @@ function buildPriorityValue(item) {
   return Math.round(stateBoost + tierBoost + reviewBoost + potBoost + rankBoost);
 }
 
+function stripMdSimple(s) {
+  return String(s ?? "")
+    .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, "$1")
+    .replace(/[`*]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function parseMoneyVal(s) {
+  const cleaned = String(s ?? "").replace(/[`*,$\s]/g, "");
+  const n = Number(cleaned);
+  return Number.isFinite(n) ? n : 0;
+}
+
+function parseLedger() {
+  const empty = {
+    lastVerified: null,
+    budgetCapUsd: 5,
+    wallets: [],
+    summary: {
+      depositedText: "$0.0000 USDC",
+      entryFeesText: "$0.0000 USDC",
+      prizesGrossText: "$0.0000 USDC",
+      gasRentText: "$0.0000 USDC",
+      withdrawnText: "$0.0000 USDC",
+      participationText: "$0.00",
+      balancesText: "—",
+      netPnlText: "$0.0000 USDC",
+      depositedUsd: 0,
+      entryFeesUsd: 0,
+      prizesGrossUsd: 0,
+      gasRentUsd: 0,
+      withdrawnUsd: 0,
+    },
+    transactions: [],
+    paidRoi: [],
+    allocations: [],
+  };
+  const text = readTextSafe(LEDGER_PATH);
+  if (!text) return empty;
+
+  const lastVerMatch = text.match(/-\s+\*\*Last Verified\*\*:\s*(.+)/i);
+  const budgetMatch = text.match(/Starter Budget\*\*:\s*\*\*`?\$?([0-9]+(?:\.[0-9]+)?)/i);
+  const out = {
+    ...empty,
+    lastVerified: lastVerMatch ? stripMdSimple(lastVerMatch[1]) : null,
+    budgetCapUsd: budgetMatch ? Number(budgetMatch[1]) : 5,
+    wallets: [],
+    summary: { ...empty.summary },
+    transactions: [],
+    paidRoi: [],
+    allocations: [],
+  };
+
+  let section = 0;
+  for (const rawLine of text.split(/\r?\n/)) {
+    const line = rawLine.trim();
+    if (/^##\s+1\./.test(line)) { section = 1; continue; }
+    if (/^##\s+2\./.test(line)) { section = 2; continue; }
+    if (/^##\s+3\./.test(line)) { section = 3; continue; }
+    if (/^##\s+4\./.test(line)) { section = 4; continue; }
+    if (/^##\s+5\./.test(line)) { section = 5; continue; }
+    if (/^##\s+6\./.test(line)) { section = 6; continue; }
+    if (/^##\s+/.test(line)) { section = 0; continue; }
+    if (!line.startsWith("|")) continue;
+
+    const cols = line.split("|").map((c) => c.trim());
+    if (cols.length < 4) continue;
+    const c1 = cols[1];
+    if (!c1 || /^[-:]+$/.test(c1) || /^(Role|Metric|TX #|#|Ưu tiên)$/i.test(c1)) continue;
+
+    if (section === 1 && cols.length >= 7) {
+      out.wallets.push({
+        role: stripMdSimple(cols[1]),
+        address: stripMdSimple(cols[2]),
+        usdcAta: stripMdSimple(cols[3]),
+        usdc: stripMdSimple(cols[4]),
+        sol: stripMdSimple(cols[5]),
+        notes: stripMdSimple(cols[6]),
+      });
+    } else if (section === 3 && cols.length >= 4) {
+      const label = stripMdSimple(cols[1]);
+      const val = stripMdSimple(cols[2]);
+      if (/Total Capital Deposited/i.test(label)) {
+        out.summary.depositedText = val;
+        const m = val.match(/[-+]?\$?([0-9]+(?:\.[0-9]+)?)/);
+        if (m) out.summary.depositedUsd = Number(m[1]);
+      } else if (/Total Entry Fees Spent/i.test(label)) {
+        out.summary.entryFeesText = val;
+        const m = val.match(/[-+]?\$?([0-9]+(?:\.[0-9]+)?)/);
+        if (m) out.summary.entryFeesUsd = Number(m[1]);
+      } else if (/Total Prizes Claimed/i.test(label)) {
+        out.summary.prizesGrossText = val;
+        const m = val.match(/[-+]?\$?([0-9]+(?:\.[0-9]+)?)/);
+        if (m) out.summary.prizesGrossUsd = Number(m[1]);
+      } else if (/On-Chain Rent|GAS_RENT/i.test(label)) {
+        out.summary.gasRentText = val;
+        const m = val.match(/([-+]?)\$?([0-9]+(?:\.[0-9]+)?)/);
+        if (m) out.summary.gasRentUsd = m[1] === "-" ? -Number(m[2]) : Number(m[2]);
+      } else if (/Total Withdrawn/i.test(label)) {
+        out.summary.withdrawnText = val;
+        const m = val.match(/[-+]?\$?([0-9]+(?:\.[0-9]+)?)/);
+        if (m) out.summary.withdrawnUsd = Number(m[1]);
+      } else if (/Participation Balance/i.test(label)) {
+        out.summary.participationText = val;
+      } else if (/Live Balances/i.test(label)) {
+        out.summary.balancesText = val;
+      } else if (/Net Realized PnL/i.test(label)) {
+        out.summary.netPnlText = val;
+      }
+    } else if (section === 4 && cols.length >= 10) {
+      if (!/^\d+$/.test(c1)) continue;
+      const noteRaw = cols[9] || "";
+      const linkMatch = noteRaw.match(/\((https:\/\/explorer\.solana\.com\/tx\/[^\s)]+)\)/);
+      out.transactions.push({
+        id: Number(c1),
+        time: stripMdSimple(cols[2]),
+        type: stripMdSimple(cols[3]).toUpperCase(),
+        source: stripMdSimple(cols[4]),
+        wallet: stripMdSimple(cols[5]),
+        usdc: stripMdSimple(cols[6]),
+        usdcNum: parseMoneyVal(cols[6]),
+        sol: stripMdSimple(cols[7]),
+        balanceUsdc: stripMdSimple(cols[8]),
+        note: stripMdSimple(noteRaw),
+        explorerUrl: linkMatch ? linkMatch[1] : null,
+      });
+    } else if (section === 5 && cols.length >= 11) {
+      const idxClean = stripMdSimple(cols[1]);
+      if (idxClean === "-" || /^_/.test(cols[1])) continue;
+      const feeLink = (cols[9] || "").match(/\((https?:\/\/[^\s)]+)\)/);
+      const prizeLink = (cols[10] || "").match(/\((https?:\/\/[^\s)]+)\)/);
+      out.paidRoi.push({
+        idx: idxClean,
+        slug: stripMdSimple(cols[2]),
+        feeUsd: stripMdSimple(cols[3]),
+        gas: stripMdSimple(cols[4]),
+        status: stripMdSimple(cols[5]),
+        prizeUsd: stripMdSimple(cols[6]),
+        netUsd: stripMdSimple(cols[7]),
+        roi: stripMdSimple(cols[8]),
+        feeTx: feeLink ? feeLink[1] : stripMdSimple(cols[9]),
+        prizeTx: prizeLink ? prizeLink[1] : stripMdSimple(cols[10]),
+      });
+    } else if (section === 6 && cols.length >= 7) {
+      const compLink = (cols[2] || "").match(/\((https?:\/\/[^\s)]+)\)/);
+      out.allocations.push({
+        priority: stripMdSimple(cols[1]),
+        label: stripMdSimple(cols[2]),
+        url: compLink ? compLink[1] : null,
+        feeUsd: stripMdSimple(cols[3]),
+        rake: stripMdSimple(cols[4]),
+        strategy: stripMdSimple(cols[5]),
+        expectedPayout: stripMdSimple(cols[6]),
+      });
+    }
+  }
+  return out;
+}
+
 export function buildDashboardPayload() {
   const nowMs = Date.now();
   const tracker = parseTrackerFull();
@@ -1051,6 +1212,7 @@ export function buildDashboardPayload() {
       participationItems: rewardItems,
       trackerPayoutNotes: tracker.payoutNotes,
     },
+    ledger: parseLedger(),
     agents: {
       roster,
       ownerLocks,
@@ -1145,6 +1307,14 @@ async function runMakefunRegisterDelegation(signature, stepUp) {
     return { ok: false, status: "error", code: 1, error: "Định dạng mã step-up không hợp lệ (cần <id>.<signature>)." };
   }
 
+  const delegationInfo = parseDelegationInfo(readTextSafe(DELEGATION_PATH));
+  const ownerWallet = delegationInfo?.payout || "";
+  const extraFlag = step
+    ? ["--step-up", step]
+    : ownerWallet
+      ? ["--wallet", ownerWallet]
+      : [];
+
   const args = [
     cliPath,
     "delegate",
@@ -1153,7 +1323,7 @@ async function runMakefunRegisterDelegation(signature, stepUp) {
     `@${DELEGATION_PATH}`,
     "--signature",
     sig,
-    ...(step ? ["--step-up", step] : []),
+    ...extraFlag,
     "--json",
   ];
 
