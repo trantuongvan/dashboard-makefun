@@ -4,6 +4,7 @@
  * Binds strictly to 127.0.0.1 and never reads or exposes credentials/keys.
  */
 import http from "node:http";
+import { serveStanding, standingIndex } from "../api/standing.js";
 import fs from "node:fs";
 import path from "node:path";
 import { execFile } from "node:child_process";
@@ -288,14 +289,18 @@ export async function refreshLiveSnapshot() {
       }
     }
 
+    const source = (name, result) => ({
+      ok: result.ok, error: result.error,
+      at: result.ok ? nowIso : prev.sources?.[name]?.at ?? null,
+    });
     const snapshot = {
       refreshedAt: nowIso,
       cliPath: cliPath ? path.relative(ROOT, cliPath) : null,
       sources: {
-        hubScan: { ok: scanRes.ok, error: scanRes.error, at: nowIso },
-        status: { ok: statusRes.ok, error: statusRes.error, at: nowIso },
-        notifications: { ok: notifRes.ok, error: notifRes.error, at: nowIso },
-        rewards: { ok: rewardsRes.ok, error: rewardsRes.error, at: nowIso },
+        hubScan: source("hubScan",scanRes),
+        status: source("status",statusRes),
+        notifications: source("notifications",notifRes),
+        rewards: source("rewards",rewardsRes),
       },
       status: statusRes.ok ? pickSafeStatus(statusRes.data) : (prev.status ?? null),
       notifications: notifRes.ok
@@ -1099,7 +1104,10 @@ export function buildDashboardPayload({ includeStandings = true } = {}) {
     };
     if (debateInfo.file) debateInfo.exists = true;
 
+    const rules = state === "open" && safeSlug(slug)
+      ? readTextSafe(path.join(COMPETITIONS_DIR, slug, slug+"-kit", "RULES.txt")) : "";
     const entry = {
+      blindRounds: /Blind rounds:/i.test(rules) || rankInfo?.source === "round_judged",
       slug,
       title,
       url,
@@ -1440,6 +1448,12 @@ function sendStatic(res, fileName, contentType) {
 }
 
 function createServer() {
+  let index;
+  function dashboard() {
+    const payload = buildDashboardPayload();
+    index = standingIndex(payload);
+    return payload;
+  }
   return http.createServer(async (req, res) => {
     try {
       const reqUrl = new URL(req.url || "/", `http://${HOST}:${PORT}`);
@@ -1459,6 +1473,10 @@ function createServer() {
       }
       if (req.method === "GET" && p === "/styles.css") {
         sendStatic(res, "styles.css", "text/css; charset=utf-8");
+        return;
+      }
+      if (req.method === "GET" && p === "/sync.js") {
+        sendStatic(res, "sync.js", "application/javascript; charset=utf-8");
         return;
       }
       if (req.method === "GET" && (p === "/dashboard.js" || p === "/app.js")) {
@@ -1514,8 +1532,13 @@ function createServer() {
         res.end(JSON.stringify({ error: "Snapshot not found" }));
         return;
       }
+      if (req.method === "GET" && p === "/api/standing") {
+        if (!index) dashboard();
+        await serveStanding(req,res,index);
+        return;
+      }
       if (req.method === "GET" && p === "/api/dashboard") {
-        sendJson(res, 200, buildDashboardPayload());
+        sendJson(res, 200, dashboard());
         return;
       }
       if (req.method === "GET" && p === "/api/debate") {
@@ -1539,7 +1562,7 @@ function createServer() {
       }
       if (req.method === "POST" && p === "/api/refresh") {
         await refreshLiveSnapshot();
-        sendJson(res, 200, buildDashboardPayload());
+        sendJson(res, 200, dashboard());
         return;
       }
 

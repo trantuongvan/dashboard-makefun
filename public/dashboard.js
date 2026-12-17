@@ -1,5 +1,9 @@
+import { applyStanding, checkStandings, mergeSnapshot, updateCompetition } from "./sync.js";
+
 (() => {
   const state = {
+    lastLive: null,
+    errors: [],
     mode: "detecting", // "local" | "vercel"
     data: null,
     specRego: null,
@@ -8,7 +12,6 @@
     category: "all",
     sort: "priority",
     search: "",
-    autoRefreshTimer: null,
     refreshing: false,
   };
 
@@ -242,11 +245,24 @@
   };
   function rankSource(x) {
     const r = x.rankInfo;
-    if (!r) return x.awaitingTiming ? "Chờ đo tốc độ" : x.pendingPublicRank ? "Chờ hạng mới" : "Chưa có hạng";
     if (x.state === "won") return "Đạt giải";
-    if (r.source === "dev_board") return "Thử nghiệm";
+    if (x.stage === "local" && !x.submissionId) return "Chưa nộp";
+    if (x.checkFailed) return r ? "Bản lưu · Lỗi tải" : "Lỗi tải hạng";
+    if (x.publicCheck?.status === "mismatch") return "Chưa khớp bài";
+    if (x.publicCheck?.status === "hidden" && !r) return "Đang ẩn điểm";
+    if (!r && x.blindRounds) return "Chấm kín";
+    if (!r && x.awaitingTiming) return "Chờ đo tốc độ";
+    if (!r && x.publicCheck?.status === "pending") return "Chờ xếp hạng";
+    if (!r) return open(x) && x.submissionId && state.refreshing ? "Đang kiểm tra…" : "Chưa có hạng";
     if (r.round) return "Vòng "+r.round+(r.roundOf ? "/"+r.roundOf : "");
-    return "Đã ghi nhận";
+    return x.publicCheck?.status === "ranked" ? "Thử nghiệm" : "Bản lưu";
+  }
+
+  function rankLabel(x) {
+    const stamp = x.rankInfo?.updatedAt || x.publicCheck?.checkedAt;
+    if (!stamp || !open(x)) return rankSource(x);
+    const time = fmtIct(stamp);
+    return rankSource(x)+" · "+(time.slice(0,5) === fmtIct(Date.now()).slice(0,5) ? time.slice(6,11) : time.slice(0,11));
   }
   function roundLabel(item) {
     const r = item.schedule;
@@ -266,19 +282,22 @@
     const active = d.participated.filter(open);
     const soon = active.filter(urgent).sort((a,b)=>a.deadlineMs-b.deadlineMs);
     const best = active.filter(ranked).sort((a,b)=>a.rankInfo.rank-b.rankInfo.rank)[0];
-    const stamp = fmtIct(d.liveCacheAt || d.boardGeneratedAt || d.generatedAt);
+    const status = d.liveSources?.status;
+    const stamp = fmtIct(status ? status.at : d.liveCacheAt);
+    const boardTime = d.vercelLiveAt || d.boardGeneratedAt;
     $("handlePill").textContent = "@"+(d.account?.handle || "trantuongvan");
     $("modePill").textContent = state.mode === "local" ? "Dữ liệu cục bộ" : "Bản công khai";
-    $("syncTimeLabel").innerHTML = (d.vercelLiveAt ? "<span>Giải đấu · "+esc(fmtIct(d.vercelLiveAt))+"</span>" : "")+"<span>Tài khoản · "+esc(stamp)+"</span>";
-    $("footerSourceNote").textContent = "Dữ liệu từ make.fun · Hạng thử nghiệm và hạng theo vòng có thể thay đổi.";
+    $("syncTimeLabel").innerHTML = "<span>Giải đấu · "+esc(fmtIct(boardTime))+"</span><span>"+
+      (state.mode === "vercel" ? "Bản lưu tài khoản" : "Tài khoản")+" · "+esc(stamp)+"</span>";
+    $("footerSourceNote").textContent = "Giờ ICT · Hạng thử nghiệm lấy từ bảng công khai. Giải chấm kín dùng kết quả từng vòng đã lưu.";
     $("footerMeta").textContent = "Bản lưu "+fmtIct(d.exportedAt || d.generatedAt);
-    const bad = Object.entries(d.liveSources || {}).filter(([,v])=>v?.ok === false);
-    $("sourceAlert").hidden = !bad.length;
-    $("sourceAlert").textContent = "Đang dùng bản lưu cho "+bad.map(([name])=>name).join(", ")+".";
+    const warnings = sourceWarnings(d);
+    $("sourceAlert").hidden = !warnings;
+    $("sourceAlert").textContent = warnings;
     $("kpiPrize").textContent = fmtUsd(k.prizesWonUsd);
     $("kpiPrizeSub").textContent = k.prizesWonCount+" giải"+(k.claimableCount ? " · "+fmtUsd(k.claimableUsd)+" chờ nhận" : " đã thanh toán");
     $("kpiActiveCount").innerHTML = active.length+'<small> / '+d.participated.length+'</small>';
-    const preparing = active.filter(x=>x.stage==="local").length;
+    const preparing = active.filter(x=>x.stage==="local" && !x.submissionId).length;
     $("kpiActiveSub").textContent = "Tổng quỹ "+fmtUsd(active.reduce((s,x)=>s+Number(x.potUsd||0),0));
     $("viewActive").title = active.length+" giải đang mở · "+preparing+" chưa nộp";
     $("activeBar").style.width = 100*active.length/(d.participated.length || 1)+"%";
@@ -286,7 +305,7 @@
     $("kpiBestRankSub").textContent = best?.title || "Chưa có hạng";
     $("viewBest").title = best?.title || "Các giải đang mở";
     $("viewBest").dataset.slug = best?.slug || "";
-    $("bestSource").textContent = best ? rankSource(best)+" · Giải đang mở" : "Trong các giải đang mở";
+    $("bestSource").textContent = best ? rankLabel(best) : "Trong các giải đang mở";
     $("kpiUrgent").textContent = soon.length;
     $("urgentNext").textContent = soon.length ? "Gần nhất còn "+remaining(soon[0].deadlineMs) : "Chưa có hạn gần";
     $("badgeOpportunities").textContent = d.opportunities.newOpen.length || "";
@@ -319,7 +338,7 @@
   }
   function renderRow(x) {
     const rank = x.rankInfo;
-    const draft = open(x) && x.stage === "local";
+    const draft = open(x) && x.stage === "local" && !x.submissionId;
     const label = draft ? "Chưa nộp" : x.state === "won" ? "Đạt giải" : open(x) ? (urgent(x) ? "Sắp đóng" : "Đang mở") : x.state === "challenge" ? "Chờ kết quả" : "Đã đóng";
     const tone = x.state === "won" ? "win" : open(x) ? (urgent(x) || draft ? "soon" : "live") : "closed";
     const delta = gap(x);
@@ -334,10 +353,10 @@
           ${details.length ? '<span class="event-info" title="'+esc(details.join(" · "))+'">'+icon(x.ownerLock ? "lock" : "message",12)+'</span>' : ""}</small>
         </div></div>
       </td>
-      <td data-label="Quỹ giải"><b>${x.potUsd ? fmtUsd(x.potUsd) : "—"}</b><small>${x.submissionCount ? number(x.submissionCount)+" bài" : "—"}</small></td>
+      <td data-label="Quỹ giải"><b>${x.potUsd != null ? fmtUsd(x.potUsd) : "—"}</b><small>${x.submissionCount != null ? number(x.submissionCount)+" bài nộp" : "—"}</small></td>
       <td data-label="Xếp hạng" title="${esc(rank?.updatedAt ? fmtIct(rank.updatedAt) : "")}">
-        ${ranked(x) ? '<b class="standing">#'+number(rank.rank)+'</b>'+(rank.fieldSize ? '<span class="field"> / '+number(rank.fieldSize)+'</span>' : '') : "—"}
-        <small>${esc(rankSource(x))}</small>
+        ${ranked(x) ? '<b class="standing">#'+number(rank.rank)+'</b>'+(rank.fieldSize ? '<span class="field" title="Tổng số bài được xếp hạng"> / '+number(rank.fieldSize)+'</span>' : '') : "—"}
+        <small>${esc(rankLabel(x))}</small>
         ${roundLabel(x) ? '<small class="round-state">'+esc(roundLabel(x))+'</small>' : ""}
       </td>
       <td data-label="Mốc thưởng"><b>${x.paidPlaces ? "Top "+x.paidPlaces : "—"}</b><small class="${delta===0 ? "good" : ""}">${distance}</small></td>
@@ -799,46 +818,37 @@
     return res.json();
   }
 
-  const verified = new Map();
-  async function updateStanding(item, target) {
-    const saved = () => item.rankInfo?.updatedAt ? " · Bản lưu "+fmtIct(item.rankInfo.updatedAt) : "";
-    target.textContent = item.blindRounds ? "Đang kiểm tra lịch chấm…" : "Đang kiểm tra bảng thử nghiệm…";
-    try {
-      const res = await fetch("/api/standing?slug="+encodeURIComponent(item.slug));
-      if (!res.ok) throw Error();
-      const data = await res.json();
-      if (data.status === "rounds") {
-        if (!target.isConnected) return;
-        item.schedule = data;
-        const status = roundLabel(item) || ("Đã chấm "+data.judged+"/"+data.total+" vòng");
-        const next = data.nextAt ? " · Chốt vòng tiếp theo "+fmtIct(data.nextAt) : "";
-        const pending = data.judged > (item.rankInfo?.round || 0) ? " · Chờ đồng bộ hạng cá nhân" : "";
-        target.textContent = rankSource(item)+" · "+status+next+pending;
-        renderParticipated();
-        return;
-      }
-      if (data.status === "mismatch") {
-        target.textContent = "Bảng công khai chưa khớp bài đã chọn"+saved();
-        return;
-      }
-      if (data.status === "pending") {
-        target.textContent = "Bài đang chờ xếp hạng"+saved();
-        return;
-      }
-      if (data.status !== "ranked" || item.submissionId !== data.submissionId) throw Error();
-      if (Date.parse(data.updatedAt) < Date.parse(item.rankInfo?.updatedAt)) throw Error();
-      verified.set(item.submissionId,data);
-      item.rankInfo = data;
-      item.awaitingTiming = false;
-      item.pendingPublicRank = false;
-      target.textContent = "Bảng thử nghiệm · "+fmtIct(data.updatedAt);
-      if (!target.isConnected) return;
-      $("drawerRank").textContent = "#"+number(data.rank)+" / "+number(data.fieldSize);
-      renderHeaderAndKpis(state.data);
-      renderParticipated();
-    } catch {
-      target.textContent = (item.blindRounds ? rankSource(item)+" · Chưa tải được lịch chấm" : "Chưa cập nhật được bảng thử nghiệm")+saved();
+  const getStanding = item => json("/api/standing?slug="+encodeURIComponent(item.slug));
+
+  function syncDrawer() {
+    if ($("drawerBackdrop").hidden || !$("rankStamp")) return;
+    const item = state.data.participated.find(x=>x.slug === $("drawerSlug").textContent);
+    if (!item || item.submissionId !== state.drawerSubmission) {
+      closeDrawer();
+      return;
     }
+    $("drawerRank").textContent = ranked(item) ? "#"+number(item.rankInfo.rank)+
+      (item.rankInfo.fieldSize ? " / "+number(item.rankInfo.fieldSize)+" đã xếp hạng" : "") : "—";
+    $("drawerPot").textContent = fmtUsd(item.potUsd)+" · "+(item.paidPlaces ? "Top "+item.paidPlaces : "Chưa rõ mốc");
+    $("drawerDeadline").textContent = fmtIct(item.deadlineIso);
+    const schedule = item.schedule;
+    const status = schedule ? roundLabel(item) || ("Đã chấm "+schedule.judged+"/"+schedule.total+" vòng") : "";
+    const next = schedule?.nextAt ? "Chốt vòng tiếp theo "+fmtIct(schedule.nextAt) : "";
+    const updated = item.rankInfo?.updatedAt || item.publicCheck?.checkedAt;
+    $("rankStamp").textContent = [rankSource(item), updated && fmtIct(updated),status,next,
+      item.checkFailed && "Lỗi tải bảng xếp hạng",item.scheduleFailed && "Chưa tải được lịch chấm"].filter(Boolean).join(" · ");
+  }
+
+  async function updateSchedule(item) {
+    try {
+      const schedule = await getStanding(item);
+      if (state.data.participated.includes(item) && !applyStanding(item,schedule)) throw Error();
+      item.scheduleFailed = false;
+    } catch {
+      item.scheduleFailed = true;
+    }
+    syncDrawer();
+    renderParticipated();
   }
 
   let returnFocus;
@@ -879,8 +889,8 @@
 
       parts.push(`
         <div class="detail-grid">
-          <div class="detail-kv"><div class="k">Quỹ giải và mốc thưởng</div><div class="v mono">${fmtUsd(item.potUsd)} · ${item.paidPlaces ? `Top ${item.paidPlaces}` : "Top ?"}</div></div>
-          <div class="detail-kv"><div class="k">Hạn chót (ICT)</div><div class="v mono" style="font-size:12.5px">${esc(fmtIct(item.deadlineIso))}</div></div>
+          <div class="detail-kv"><div class="k">Quỹ giải và mốc thưởng</div><div id="drawerPot" class="v mono">${fmtUsd(item.potUsd)} · ${item.paidPlaces ? `Top ${item.paidPlaces}` : "Top ?"}</div></div>
+          <div class="detail-kv"><div class="k">Hạn chót (ICT)</div><div id="drawerDeadline" class="v mono" style="font-size:12.5px">${esc(fmtIct(item.deadlineIso))}</div></div>
           <div class="detail-kv"><div class="k">Hạng ghi nhận</div><div id="drawerRank" class="v mono">${ranked(item) ? `#${number(item.rankInfo.rank)}${item.rankInfo.fieldSize ? ` / ${number(item.rankInfo.fieldSize)}` : ""}` : "Chờ chấm"}</div><div id="rankStamp" class="muted" role="status">${esc(rankSource(item))}</div></div>
           <div class="detail-kv"><div class="k">Phiên bản và trạng thái</div><div class="v mono" style="font-size:12.5px">${esc(item.commitSha || "—")} · ${esc(item.stage || "—")}</div></div>
           <div class="detail-kv span-all"><div class="k">${item.finalPickedAt ? `Bài đã chọn · ${esc(fmtIct(item.finalPickedAt))}` : "Submission ID"}</div><div class="v">${subIdHtml}</div></div>
@@ -950,9 +960,9 @@
 
     $("drawerBody").innerHTML = parts.join("");
     $("drawerBody").scrollTop = 0;
-    if (state.mode === "vercel" && item && open(item) && (item.blindRounds || item.rankInfo?.source === "dev_board" || item.awaitingTiming || item.pendingPublicRank)) {
-      updateStanding(item,$("rankStamp"));
-    }
+    state.drawerSubmission = item?.submissionId;
+    syncDrawer();
+    if (item && open(item) && item.blindRounds) updateSchedule(item);
     $("drawerClose").focus({preventScroll:true});
     document.querySelector(".workspace").inert = true;
     document.querySelector(".sidebar").inert = true;
@@ -996,16 +1006,7 @@
       for (const item of state.data.participated || []) {
         const live = comps.bySlug?.[item.slug];
         if (!live) continue;
-        item.potUsd = live.pot || item.potUsd;
-        item.paidPlaces = live.paidPlaces || item.paidPlaces;
-        item.submissionCount = live.submissionCount ?? item.submissionCount;
-        if (live.deadline) {
-          item.deadlineIso = live.deadline;
-          item.deadlineMs = Date.parse(live.deadline);
-          item.hoursLeft = live.hoursLeft;
-        }
-        item.tier = live.tier || item.tier;
-        if (item.state !== "won" && live.phase === "OPEN_NOW") item.state = "open";
+        updateCompetition(item,live);
       }
 
       state.data.opportunities.newOpen = (comps.freeOpen || []).filter((c) => !enteredSlugs.has(c.slug));
@@ -1024,89 +1025,90 @@
 
   }
 
-  async function fetchVercelLive(silent = false) {
-    try {
-      const res = await fetch("/api/live", { cache: "no-store" });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const livePayload = await res.json();
-      if (!livePayload?.ok || !livePayload?.competitions) {
-        if (!silent) toast("API live tạm lỗi, đang dùng snapshot", "err");
-        return false;
-      }
-      overlayVercelLive(livePayload);
-      renderAll();
-      if (!silent) {
-        const suffix = " · Lịch và quỹ giải";
-        toast(`Đã cập nhật từ make.fun${suffix}`, "ok");
-      }
-      return true;
-    } catch (err) {
-      if (!silent) toast(`Chế độ Snapshot — không gọi được /api/live (${err.message})`, "err");
-      return false;
-    }
+  async function json(url, options = {}) {
+    const res = await fetch(url, {cache:"no-store",signal:AbortSignal.timeout(20000),...options});
+    if (!res.ok) throw Error("HTTP "+res.status);
+    return res.json();
   }
 
-  async function loadDashboard() {
-    try {
-      const res = await fetch("/api/dashboard", { cache: "no-store" });
-      if (res.ok) {
-        const ct = res.headers.get("content-type") || "";
-        if (ct.includes("application/json")) {
-          state.mode = "local";
-          state.data = await res.json();
-          renderAll();
-          return;
-        }
+  async function loadSnapshot() {
+    if (state.mode === "detecting") {
+      const local = await json("/api/dashboard").catch(() => null);
+      if (local?.participated) {
+        state.mode = "local";
+        return local;
       }
-    } catch {
-      // Fall through to static snapshot
     }
-
-    try {
-      const snapRes = await fetch("/data/dashboard.json", { cache: "no-store" });
-      if (!snapRes.ok) throw new Error(`HTTP ${snapRes.status}`);
-      state.mode = "vercel";
-      state.data = await snapRes.json();
-      renderAll();
-      fetchVercelLive(true);
-    } catch (err) {
-      $("participatedBody").innerHTML = `<tr><td colspan="7" class="empty-cell">Không tải được dữ liệu (${esc(err.message)}). Vui lòng tải lại trang hoặc kiểm tra server.</td></tr>`;
-      toast(`Lỗi tải dashboard: ${err.message}`, "err");
+    if (state.mode === "local") {
+      return json("/api/refresh",{method:"POST",signal:AbortSignal.timeout(55000)});
     }
+    const snapshot = await json("/data/dashboard.json");
+    if (!snapshot?.participated || !snapshot.kpis) throw Error("Bản lưu không hợp lệ");
+    state.mode = "vercel";
+    return snapshot;
   }
 
-  async function triggerRefresh() {
+  function sourceWarnings(d) {
+    const names = {hubScan:"lịch giải",status:"tài khoản",notifications:"thông báo",rewards:"thưởng"};
+    const bad = Object.entries(d.liveSources || {}).filter(([,v])=>v?.ok === false);
+    const messages = [...state.errors];
+    if (bad.length) messages.push("Đang dùng bản lưu cho "+bad.map(([key])=>names[key] || key).join(", ")+".");
+    const failed = d.participated.filter(x=>open(x) && x.checkFailed).length;
+    if (failed) messages.push("Chưa kiểm tra được hạng của "+failed+" giải.");
+    return messages.join(" ");
+  }
+
+  async function refresh({manual = false} = {}) {
     if (state.refreshing) return;
     state.refreshing = true;
+    state.lastAttempt = Date.now();
+    state.errors = [];
     $("refreshBtn").disabled = true;
     $("refreshSpinner").hidden = false;
     $("refreshIcon").style.display = "none";
-    $("refreshLabel").textContent = "Đang đồng bộ...";
+    $("refreshLabel").textContent = "Đang tải…";
     try {
-      if (state.mode === "local") {
-        const res = await fetch("/api/refresh", { method: "POST" });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        state.data = await res.json();
+      try {
+        const next = await loadSnapshot();
+        state.data = mergeSnapshot(state.data,next);
+      } catch (err) {
+        if (!state.data) throw err;
+        state.errors.push("Chưa tải được dữ liệu tài khoản mới.");
+      }
+      if (state.mode === "vercel" && state.lastLive) overlayVercelLive(state.lastLive);
+      renderAll();
+      const live = state.mode === "vercel" && json("/api/live").then(payload => {
+        if (!payload?.ok || !payload.competitions?.bySlug) throw Error();
+        overlayVercelLive(payload);
+        state.lastLive = payload;
         renderAll();
-        toast("Đã cập nhật dữ liệu live mới nhất", "ok");
-      } else {
-        const res = await fetch("/data/dashboard.json", { cache:"no-store" });
-        if (res.ok) {
-          state.data = await res.json();
-          for (const entry of state.data.participated) {
-            const recent = verified.get(entry.submissionId);
-            if (recent && open(entry) && Date.parse(recent.updatedAt) > (Date.parse(entry.rankInfo?.updatedAt) || 0)) {
-              entry.rankInfo = recent;
-              entry.awaitingTiming = false;
-              entry.pendingPublicRank = false;
-            }
-          }
-          renderAll();
-        }
-        await fetchVercelLive(false);
+      }).catch(() => {
+        state.errors.push("Chưa cập nhật được lịch và quỹ giải.");
+      });
+
+      const entries = state.data.participated.filter(x => open(x) && x.submissionId && !x.blindRounds);
+      const drawer = !$("drawerBackdrop").hidden && state.data.participated.find(x => x.slug === $("drawerSlug").textContent);
+      if (drawer && open(drawer) && drawer.blindRounds) updateSchedule(drawer);
+      const progress = count => {
+        $("refreshLabel").textContent = "BXH "+count+"/"+entries.length;
+        renderHeaderAndKpis(state.data);
+        renderParticipated();
+        syncDrawer();
+      };
+      const ranks = checkStandings(entries,getStanding,progress);
+      await Promise.all([live,ranks]);
+      renderHeaderAndKpis(state.data);
+      syncDrawer();
+      const warnings = sourceWarnings(state.data);
+      if (manual) {
+        const checked = entries.filter(x=>!x.checkFailed).length;
+        toast(warnings || "Đã kiểm tra "+checked+" bảng xếp hạng · Giải chấm kín dùng bản lưu", warnings ? "err" : "ok");
       }
     } catch (err) {
-      toast(`Lỗi cập nhật live: ${err.message}`, "err");
+      if (!state.data) {
+        $("participatedBody").innerHTML = '<tr><td colspan="6" class="empty-cell">Không tải được dữ liệu. Bấm Cập nhật để thử lại.</td></tr>';
+      }
+      toast("Lỗi cập nhật · "+err.message,"err");
     } finally {
       state.refreshing = false;
       $("refreshBtn").disabled = false;
@@ -1180,25 +1182,25 @@
       });
     });
 
-    $("refreshBtn").addEventListener("click", triggerRefresh);
+    $("refreshBtn").addEventListener("click", () => refresh({manual:true}));
     $("themeBtn").addEventListener("click", () => {
       const cur = document.documentElement.getAttribute("data-theme") || "dark";
       applyTheme(cur === "dark" ? "light" : "dark");
     });
 
-    $("autoRefreshToggle").addEventListener("change", (e) => {
-      if (state.autoRefreshTimer) {
-        clearInterval(state.autoRefreshTimer);
-        state.autoRefreshTimer = null;
-      }
-      if (e.target.checked) {
-        state.autoRefreshTimer = setInterval(
-          () => (state.mode === "local" ? loadDashboard() : fetchVercelLive(true)),
-          60000
-        );
-        toast("Đã bật tự làm mới mỗi 60s", "ok");
-      }
+    const auto = $("autoRefreshToggle");
+    auto.checked = localStorage.getItem("mf-auto-refresh") !== "off";
+    auto.addEventListener("change", () => {
+      localStorage.setItem("mf-auto-refresh",auto.checked ? "on" : "off");
+      if (auto.checked) refresh();
     });
+    const tick = () => {
+      if (auto.checked && !document.hidden && Date.now() - (state.lastAttempt || 0) >= 45000) refresh();
+    };
+    setInterval(() => {
+      if (auto.checked && !document.hidden) refresh();
+    },60000);
+    document.addEventListener("visibilitychange",tick);
 
     $("drawerClose").addEventListener("click", closeDrawer);
     $("drawerBackdrop").addEventListener("click", closeDrawer);
@@ -1209,5 +1211,5 @@
 
   applyTheme(localStorage.getItem("mf-dashboard-theme") || "light");
   bindEvents();
-  loadDashboard();
+  refresh();
 })();

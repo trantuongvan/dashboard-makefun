@@ -18,6 +18,7 @@ const DATA_DIR = path.join(DASHBOARD_DIR, "public", "data");
 const OUT_DEBATES_DIR = path.join(DATA_DIR, "debates");
 
 const FORBIDDEN_PATTERNS = [
+  { name: "transaction-link", re: /https?:\/\/(?:explorer\.solana\.com|solscan\.io)\/tx\//i },
   { name: "claim-code", re: /\bAF-[A-Z0-9]{4,6}-[A-Z0-9]{4,6}-[A-Z0-9]{4,6}-[A-Z0-9]{4,6}\b/ },
   { name: "makefun-key", re: /\bmf_[A-Za-z0-9_-]{12,}\b/ },
   { name: "api-key-literal", re: /["']?(?:api[_-]?key|private[_-]?key|secret[_-]?key)["']?\s*[:=]\s*["'][^"']{12,}["']/i },
@@ -50,7 +51,7 @@ function scrubString(input) {
 function scrubDeep(value, keyName = "", knownWallets = []) {
   if (value === null || value === undefined) return value;
   if (["claimCode", "reviewTitle", "lastPostHeading", "localVerification", "trackerStatus",
-       "onchainExplorer", "explorerUrl", "explorer_url", "tx_ref", "strategy"].includes(keyName)) return null;
+       "onchainExplorer", "explorerUrl", "explorer_url", "tx_ref", "feeTx", "prizeTx", "strategy"].includes(keyName)) return null;
   if (keyName === "agentWallet" || keyName === "ownerWallet" || keyName === "payableWallet" || keyName === "address") {
     return typeof value === "string" ? maskWallet(value) : null;
   }
@@ -126,12 +127,6 @@ function main() {
   }
   for (const lock of [...sanitized.agents.ownerLocks, ...sanitized.agents.peerLocks]) lock.note = "";
   for (const entry of sanitized.participated) {
-    if (entry.state === "open" && safeSlug(entry.slug)) {
-      const rules = path.join(ROOT, "competitions", entry.slug, entry.slug+"-kit", "RULES.txt");
-      entry.blindRounds = fs.existsSync(rules)
-        ? /Blind rounds:/i.test(fs.readFileSync(rules, "utf8"))
-        : entry.rankInfo?.source === "round_judged";
-    }
     if (entry.ownerLock) entry.ownerLock.note = "";
     for (const lock of entry.peerLocks) lock.note = "";
     for (const check of entry.checksSummary?.items || []) check.reason = null;

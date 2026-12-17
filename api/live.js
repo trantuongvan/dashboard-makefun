@@ -54,7 +54,7 @@ function classifyCompetition(c, nowMs) {
     skipGroup = "EXPIRED";
   }
 
-  const phase = Number.isFinite(publishedAtMs) && publishedAtMs > nowMs ? "UPCOMING" : "OPEN_NOW";
+  const phase = skipGroup === "EXPIRED" ? "EXPIRED" : Number.isFinite(publishedAtMs) && publishedAtMs > nowMs ? "UPCOMING" : "OPEN_NOW";
 
   let tier = "B";
   if (pot >= 50) {
@@ -173,7 +173,7 @@ async function fetchAllOpenCompetitions(startMs) {
   const items = [];
   let cursor = null;
   for (let page = 0; page < 4; page++) {
-    if (Date.now() - startMs > 6500) break;
+    if (Date.now() - startMs > 12000) throw Error("Incomplete competition list");
     const url = new URL(API_BASE);
     url.searchParams.set("status", "open");
     url.searchParams.set("limit", "100");
@@ -185,10 +185,12 @@ async function fetchAllOpenCompetitions(startMs) {
     if (!res.ok) throw new Error(`competitions HTTP ${res.status}`);
     const body = await res.json();
     const batch = Array.isArray(body?.items) ? body.items : Array.isArray(body) ? body : [];
+    if (!batch.length && (!items.length || body?.next_cursor)) throw Error("Invalid competition list");
     items.push(...batch);
     cursor = body?.next_cursor || null;
     if (!cursor || !batch.length) break;
   }
+  if (cursor) throw Error("Incomplete competition list");
   return items;
 }
 

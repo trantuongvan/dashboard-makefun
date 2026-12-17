@@ -34,4 +34,10 @@ Lệnh `npm run export` tự động:
 2. Giữ **Framework Preset: Other**; `vercel.json` đã khai báo `"framework": null` và `"outputDirectory": "public"` (nếu đã override thủ công trước đó thì xóa override / đặt Output Directory về `public`).
 3. Bấm **Deploy**.
 
-Khi mở chi tiết một giải có bảng thử nghiệm công khai, web gọi `/api/standing` và chỉ nhận hạng khi tài khoản cùng mã bài khớp bản lưu. Dữ liệu có thể được lưu đệm hai phút. Giải chấm kín dùng hạng theo vòng đã xuất và lấy lịch chấm công khai để phân biệt hạng cũ với vòng đang chấm. Chạy `node --test scripts/*.test.mjs` để kiểm tra logic chọn bài, lịch và đối chiếu hạng.
+## Theo dõi dữ liệu
+
+Khi mở trang hoặc bấm **Cập nhật**, bảng tổng quan kiểm tra các giải công khai qua `/api/standing`, tối đa 4 yêu cầu cùng lúc. Máy chủ giữ kết quả đã lọc trong 45 giây. Hạng phải khớp cả tài khoản và mã bài. Mẫu số là số bài đã xếp hạng, còn cột quỹ giải hiển thị tổng số bài nộp.
+
+Tự cập nhật bật mặc định mỗi phút khi trang đang hiển thị. Trình duyệt ghi nhớ lựa chọn này. Bản cục bộ dùng `POST /api/refresh` để đồng bộ CLI. Vercel đọc lại bản xuất và cập nhật lịch, quỹ giải cùng hạng công khai. Mã bài mới, thu chi và kết quả chấm kín trên Vercel cần bản xuất mới. Mở chi tiết giải chấm kín để xem lịch chấm công khai.
+
+Chạy `node --test scripts/*.test.mjs` để kiểm tra việc chọn bài, đồng bộ và xử lý lỗi nguồn.
