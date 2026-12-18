@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { resolveSubmission, hasPendingPublicRank } from "./local-server.mjs";
+import { resolveSubmission, hasPendingPublicRank, parseTrackerRankEvents } from "./local-server.mjs";
 
 test("do not give a new submission a previous dev rank, including without a final pick",()=>{
   const old={phase:"dev",submissionId:"v1",rank:95};
@@ -41,4 +41,20 @@ test("after clearing the selection, use the active submission", () => {
 test("without any API rows the tracker remains usable", () => {
   assert.equal(resolveSubmission([], tracker).submissionId, tracker.submissionId);
   assert.equal(resolveSubmission([], null).submissionId, null);
+});
+
+test("parseTrackerRankEvents handles backticks, hash signs, and commas", () => {
+  const s1 = parseTrackerRankEvents("stealth", "**R3 `#41 / 223` (`630,816`, +50 ranks)**", "2026-12-18T18:14:13Z");
+  assert.equal(s1.length, 1);
+  assert.equal(s1[0].round, 3);
+  assert.equal(s1[0].rank, 41);
+  assert.equal(s1[0].fieldSize, 223);
+  assert.equal(s1[0].score, 630816);
+
+  const s2 = parseTrackerRankEvents("card", "**R2 #1,141 / 10,894 (`592,778`)**", "2026-12-18T12:34:52Z");
+  assert.equal(s2.length, 1);
+  assert.equal(s2[0].round, 2);
+  assert.equal(s2[0].rank, 1141);
+  assert.equal(s2[0].fieldSize, 10894);
+  assert.equal(s2[0].score, 592778);
 });

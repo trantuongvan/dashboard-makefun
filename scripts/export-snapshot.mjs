@@ -7,7 +7,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { buildDashboardPayload } from "./local-server.mjs";
+import { buildDashboardPayload, refreshLiveSnapshot } from "./local-server.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
 const SCRIPTS_DIR = path.dirname(__filename);
@@ -103,7 +103,10 @@ function auditText(label, text) {
   }
 }
 
-function main() {
+async function main() {
+  if (!process.argv.includes("--no-refresh")) {
+    await refreshLiveSnapshot();
+  }
   const raw = buildDashboardPayload();
   const knownWallets = [
     raw.account?.agentWallet,
@@ -178,6 +181,9 @@ function main() {
     JSON.stringify({
       ok: true,
       exportedAt: sanitized.exportedAt,
+      liveRefreshedAt: raw.liveCacheAt ?? null,
+      roundsFetched: raw.liveSources?.rounds?.fetched ?? 0,
+      roundsTotal: raw.liveSources?.rounds?.total ?? 0,
       participated: checkParsed.participated.length,
       debatesExported: debateCount,
       dashboardBytes: Buffer.byteLength(dashboardJson, "utf8"),
@@ -186,4 +192,7 @@ function main() {
   );
 }
 
-main();
+main().catch((err) => {
+  console.error(err?.stack || String(err));
+  process.exit(1);
+});

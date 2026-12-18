@@ -82,40 +82,36 @@ function humanizeSlug(slug) {
 }
 
 function findNewestMakefunCli() {
-  if (!fs.existsSync(COMPETITIONS_DIR)) return null;
   let best = null;
   let bestMtime = -1;
-  let compDirs = [];
-  try {
-    compDirs = fs.readdirSync(COMPETITIONS_DIR, { withFileTypes: true });
-  } catch {
-    return null;
-  }
-  for (const d of compDirs) {
-    if (!d.isDirectory()) continue;
-    const compPath = path.join(COMPETITIONS_DIR, d.name);
-    let subDirs = [];
+  const skip = new Set(["node_modules", ".git", "public", "dist"]);
+  const scanDir = (dir, depth) => {
+    if (depth > 3 || !fs.existsSync(dir)) return;
+    let items = [];
     try {
-      subDirs = fs.readdirSync(compPath, { withFileTypes: true });
+      items = fs.readdirSync(dir, { withFileTypes: true });
     } catch {
-      continue;
+      return;
     }
-    for (const sub of subDirs) {
-      if (!sub.isDirectory() || !sub.name.endsWith("-kit")) continue;
-      const cliPath = path.join(compPath, sub.name, "cli", "makefun.mjs");
-      try {
-        const st = fs.statSync(cliPath);
-        if (st.isFile()) {
-          const dirSt = fs.statSync(compPath);
-          const score = Math.max(st.mtimeMs, st.ctimeMs, dirSt.mtimeMs);
-          if (score > bestMtime) {
-            bestMtime = score;
+    for (const d of items) {
+      if (!d.isDirectory() || skip.has(d.name)) continue;
+      const full = path.join(dir, d.name);
+      if (d.name.endsWith("-kit")) {
+        const cliPath = path.join(full, "cli", "makefun.mjs");
+        try {
+          const st = fs.statSync(cliPath);
+          if (st.isFile() && st.mtimeMs > bestMtime) {
+            bestMtime = st.mtimeMs;
             best = cliPath;
           }
-        }
-      } catch {}
+        } catch {}
+        continue;
+      }
+      if (depth < 3) scanDir(full, depth + 1);
     }
-  }
+  };
+  scanDir(COMPETITIONS_DIR, 0);
+  scanDir(path.join(ROOT, "paid_scout"), 0);
   return best;
 }
 
@@ -289,6 +285,95 @@ export async function refreshLiveSnapshot() {
       }
     }
 
+    const prevRounds = prev.rounds && typeof prev.rounds === "object" ? prev.rounds : {};
+    const rounds = { ...prevRounds };
+    let roundsOk = 0;
+    let roundsFailed = 0;
+    let blindSlugs = [];
+    if (cliPath) {
+      const freshBoard = readJsonSafe(BOARD_JSON_PATH) || {};
+      const boardDeadlines = new Map();
+      const blindSet = new Set();
+      const nowMs = Date.now();
+      for (const c of Array.isArray(freshBoard.enteredLive) ? freshBoard.enteredLive : []) {
+        if (!c?.slug || !safeSlug(c.slug)) continue;
+        const dl = c.deadline ? Date.parse(c.deadline) : NaN;
+        if (Number.isFinite(dl)) boardDeadlines.set(c.slug, dl);
+        if (Number.isFinite(dl) && dl <= nowMs) continue;
+        if (/Blind rounds:/i.test(String(c.rules || ""))) {
+          blindSet.add(c.slug);
+          continue;
+        }
+        const rulesText = readTextSafe(path.join(COMPETITIONS_DIR, c.slug, `${c.slug}-kit`, "RULES.txt"));
+        if (/Blind rounds:/i.test(rulesText)) blindSet.add(c.slug);
+      }
+      const isOpenSlug = (slug) => {
+        const dl = boardDeadlines.get(slug);
+        return !Number.isFinite(dl) || dl > nowMs;
+      };
+      for (const entry of Array.isArray(statusRes.ok ? statusRes.data?.entries : prev.status?.entries)
+        ? (statusRes.ok ? statusRes.data.entries : prev.status.entries)
+        : []) {
+        if (!entry?.competition || !safeSlug(entry.competition)) continue;
+        const dl = entry.deadlines?.entries_close ? Date.parse(entry.deadlines.entries_close) : NaN;
+        if (Number.isFinite(dl)) boardDeadlines.set(entry.competition, dl);
+        if (entry.round != null && (!Number.isFinite(dl) || dl > nowMs) && isOpenSlug(entry.competition)) {
+          blindSet.add(entry.competition);
+        }
+      }
+      for (const n of Array.isArray(notifRes.ok ? notifRes.data?.items : prev.notifications?.items)
+        ? (notifRes.ok ? notifRes.data.items : prev.notifications.items)
+        : []) {
+        const s = n?.competition?.slug;
+        if (n?.kind === "round_judged" && s && safeSlug(s) && isOpenSlug(s)) {
+          blindSet.add(s);
+        }
+      }
+      blindSlugs = [...blindSet];
+      let idx = 0;
+      const workers = Array.from({ length: Math.min(6, blindSlugs.length) }, async () => {
+        while (idx < blindSlugs.length) {
+          const slug = blindSlugs[idx++];
+          const r = await runNodeJson(cliPath, ["rounds", slug, "--json"], 12000);
+          const d = r.ok ? r.data : null;
+          if (d && (d.blind_rounds || Array.isArray(d.results))) {
+            rounds[slug] = {
+              at: nowIso,
+              blind_rounds: d.blind_rounds
+                ? {
+                    rounds: d.blind_rounds.rounds ?? null,
+                    judged: d.blind_rounds.judged ?? null,
+                    judging: d.blind_rounds.judging ?? null,
+                    next_at: d.blind_rounds.next_at ?? null,
+                    ranked: Array.isArray(d.blind_rounds.ranked) ? d.blind_rounds.ranked : null,
+                  }
+                : null,
+              results: Array.isArray(d.results)
+                ? d.results.map((resItem) => ({
+                    round: resItem.round ?? null,
+                    of: resItem.of ?? d.blind_rounds?.rounds ?? null,
+                    cutoff_at: resItem.cutoff_at ?? null,
+                    judged_at: resItem.judged_at ?? null,
+                    field: resItem.field ?? null,
+                    entries: Array.isArray(resItem.entries)
+                      ? resItem.entries.map((e) => ({
+                          submission_id: e.submission_id ?? null,
+                          rank: e.rank ?? null,
+                          score: e.score ?? null,
+                        }))
+                      : [],
+                  }))
+                : [],
+            };
+            roundsOk++;
+          } else {
+            roundsFailed++;
+          }
+        }
+      });
+      await Promise.all(workers);
+    }
+
     const source = (name, result) => ({
       ok: result.ok, error: result.error,
       at: result.ok ? nowIso : prev.sources?.[name]?.at ?? null,
@@ -301,6 +386,13 @@ export async function refreshLiveSnapshot() {
         status: source("status",statusRes),
         notifications: source("notifications",notifRes),
         rewards: source("rewards",rewardsRes),
+        rounds: {
+          ok: roundsFailed === 0,
+          error: roundsFailed ? `${roundsFailed}/${blindSlugs.length} failed` : null,
+          at: roundsOk > 0 || blindSlugs.length === 0 ? nowIso : prev.sources?.rounds?.at ?? null,
+          fetched: roundsOk,
+          total: blindSlugs.length,
+        },
       },
       status: statusRes.ok ? pickSafeStatus(statusRes.data) : (prev.status ?? null),
       notifications: notifRes.ok
@@ -315,6 +407,7 @@ export async function refreshLiveSnapshot() {
             balance: rewardsRes.data?.balance ?? null,
           }
         : (prev.rewards ?? { items: [], balance: null }),
+      rounds,
     };
 
     atomicWrite(LIVE_CACHE_PATH, JSON.stringify(snapshot, null, 2) + "\n");
@@ -434,39 +527,44 @@ function inferCategory(slug, section) {
   return "Growth";
 }
 
-function parseTrackerRankEvents(slug, liveStatus, updatedAt) {
+export function parseTrackerRankEvents(slug, liveStatus, updatedAt) {
   const events = [];
   const text = String(liveStatus ?? "");
   if (!text) return events;
 
-  // Match "Rank #125 / 2916"
+  // Match "Rank #125 / 2916" or "Rank #1,141 / 10,894"
   // A timestamp attached to the rank is more precise than the tracker-wide edit date.
-  const rankMatches = [...text.matchAll(/Rank\s*#(\d+)\s*\/\s*(\d+)(?:\**\s+at\s+`?(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z))?/gi)];
+  const rankMatches = [...text.matchAll(/Rank\s*`?#?([\d,]+)\s*\/\s*([\d,]+)`?(?:\**\s+at\s+`?(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z))?/gi)];
   for (const m of rankMatches) {
+    const rk = Number(m[1].replace(/,/g, ""));
+    const fsSize = Number(m[2].replace(/,/g, ""));
     events.push({
-      rank: Number(m[1]),
-      fieldSize: Number(m[2]),
+      rank: rk,
+      fieldSize: fsSize,
       round: null,
       roundOf: null,
       score: null,
       source: "tracker",
-      label: `Rank #${m[1]} / ${m[2]}`,
+      label: `Rank #${rk} / ${fsSize}`,
       updatedAt: m[3] || updatedAt || null,
     });
   }
 
-  // Match "R1: 2105/9926", "R2 6840/11621", "R2: 685 / 6100"
-  const roundMatches = [...text.matchAll(/R(\d+)\s*[: ]\s*(\d+)\s*\/\s*(\d+)/gi)];
+  // Match "R1: 2105/9926", "R3 `#41 / 223`", "R2 #1,141 / 10,894"
+  const roundMatches = [...text.matchAll(/R(\d+)\s*[: ]\s*`?#?([\d,]+)\s*\/\s*([\d,]+)`?/gi)];
   for (const m of roundMatches) {
-    const scoreMatch = text.match(/`(\d{5,7})`/);
+    const rk = Number(m[2].replace(/,/g, ""));
+    const fsSize = Number(m[3].replace(/,/g, ""));
+    const tail = text.slice(m.index, m.index + 80);
+    const scoreMatch = tail.match(/`([\d,]{5,9})`/);
     events.push({
-      rank: Number(m[2]),
-      fieldSize: Number(m[3]),
+      rank: rk,
+      fieldSize: fsSize,
       round: Number(m[1]),
       roundOf: null,
-      score: scoreMatch ? Number(scoreMatch[1]) : null,
+      score: scoreMatch ? Number(scoreMatch[1].replace(/,/g, "")) : null,
       source: "tracker",
-      label: `R${m[1]}: #${m[2]} / ${m[3]}`,
+      label: `R${m[1]}: #${rk} / ${fsSize}`,
       updatedAt: updatedAt || null,
     });
   }
@@ -758,6 +856,7 @@ export function buildDashboardPayload({ includeStandings = true } = {}) {
   const notifItems = Array.isArray(live.notifications?.items) ? live.notifications.items : [];
   const rewardItems = Array.isArray(live.rewards?.items) ? live.rewards.items : [];
   const rewardBalance = live.rewards?.balance || status?.participation || null;
+  const roundsBySlug = live.rounds && typeof live.rounds === "object" ? live.rounds : {};
   const roster = loadRoster();
   const { ownerLocks, peerLocks, reviewsBySlug } = loadLocks(nowMs);
   const debates = loadDebates(reviewsBySlug);
@@ -1006,6 +1105,32 @@ export function buildDashboardPayload({ includeStandings = true } = {}) {
       });
     }
 
+    // Authoritative blind-round results from makefun rounds API
+    const roundSnap = roundsBySlug[slug] || null;
+    for (const r of Array.isArray(roundSnap?.results) ? roundSnap.results : []) {
+      const ents = Array.isArray(r.entries) ? r.entries.filter((e) => posInt(e?.rank) !== null) : [];
+      if (!ents.length) continue;
+      const picked = ents.find((e) => submissionId && e.submission_id === submissionId) || ents[ents.length - 1];
+      const rk = posInt(picked.rank);
+      const fsSize = posInt(r.field);
+      const rnd = posInt(r.round);
+      const rndOf = posInt(r.of ?? roundSnap.blind_rounds?.rounds);
+      const sc = picked.score !== null && picked.score !== undefined && Number.isFinite(Number(picked.score))
+        ? Number(picked.score)
+        : null;
+      rankEvents.push({
+        priority: 82,
+        rank: rk,
+        fieldSize: fsSize,
+        round: rnd,
+        roundOf: rndOf,
+        score: sc,
+        source: "round_judged",
+        label: `Vòng ${rnd ?? "?"}/${rndOf ?? "?"}: #${rk}${fsSize ? ` / ${fsSize}` : ""}`,
+        updatedAt: r.judged_at || r.cutoff_at || roundSnap.at || null,
+      });
+    }
+
     if (details?.liveStatus) {
       const trEvents = parseTrackerRankEvents(slug, details.liveStatus, tracker.lastUpdated);
       for (const te of trEvents) {
@@ -1013,11 +1138,14 @@ export function buildDashboardPayload({ includeStandings = true } = {}) {
       }
     }
 
-    // Deduplicate identical rank events
+    // Deduplicate identical rank events (higher priority wins when round & rank match)
+    rankEvents.sort((a, b) => b.priority - a.priority);
     const seenEvent = new Set();
     const uniqueEvents = [];
     for (const ev of rankEvents) {
-      const key = `${ev.source}|${ev.rank}|${ev.fieldSize ?? ""}|${ev.round ?? ""}|${ev.updatedAt ?? ""}`;
+      const key = ev.source === "round_judged" && ev.round != null
+        ? `round_judged|${ev.round}|${ev.rank}`
+        : `${ev.source}|${ev.rank}|${ev.fieldSize ?? ""}|${ev.round ?? ""}|${ev.updatedAt ?? ""}`;
       if (seenEvent.has(key)) continue;
       seenEvent.add(key);
       uniqueEvents.push(ev);
@@ -1027,7 +1155,7 @@ export function buildDashboardPayload({ includeStandings = true } = {}) {
     uniqueEvents.sort((a, b) => {
       const ta = a.updatedAt ? Date.parse(a.updatedAt) : 0;
       const tb = b.updatedAt ? Date.parse(b.updatedAt) : 0;
-      return tb - ta || b.priority - a.priority;
+      return tb - ta || (b.round ?? 0) - (a.round ?? 0) || b.priority - a.priority;
     });
 
     // A pre-pick notification belongs in history, not on the current submission.
@@ -1046,6 +1174,9 @@ export function buildDashboardPayload({ includeStandings = true } = {}) {
         const tierA = a.priority >= 65 && a.priority < 90 ? 70 : a.priority;
         const tierB = b.priority >= 65 && b.priority < 90 ? 70 : b.priority;
         if (tierA !== tierB) return tierB - tierA;
+        if (a.source === "round_judged" && b.source === "round_judged" && (a.round ?? 0) !== (b.round ?? 0)) {
+          return (b.round ?? 0) - (a.round ?? 0);
+        }
         const ta = a.updatedAt ? Date.parse(a.updatedAt) : 0;
         const tb = b.updatedAt ? Date.parse(b.updatedAt) : 0;
         return tb - ta || (b.round ?? 0) - (a.round ?? 0);
@@ -1106,8 +1237,30 @@ export function buildDashboardPayload({ includeStandings = true } = {}) {
 
     const rules = state === "open" && safeSlug(slug)
       ? readTextSafe(path.join(COMPETITIONS_DIR, slug, slug+"-kit", "RULES.txt")) : "";
+    const schedule =
+      roundSnap?.blind_rounds &&
+      Number.isInteger(roundSnap.blind_rounds.judged) &&
+      Number.isInteger(roundSnap.blind_rounds.rounds)
+        ? {
+            status: "rounds",
+            judged: roundSnap.blind_rounds.judged,
+            total: roundSnap.blind_rounds.rounds,
+            judging: Number.isInteger(roundSnap.blind_rounds.judging?.round)
+              ? roundSnap.blind_rounds.judging.round
+              : null,
+            nextAt: Number.isFinite(Date.parse(roundSnap.blind_rounds.next_at))
+              ? roundSnap.blind_rounds.next_at
+              : null,
+            submissionId,
+            checkedAt: roundSnap.at || live.refreshedAt || null,
+          }
+        : null;
     const entry = {
-      blindRounds: /Blind rounds:/i.test(rules) || rankInfo?.source === "round_judged",
+      blindRounds:
+        /Blind rounds:/i.test(rules) ||
+        rankInfo?.source === "round_judged" ||
+        Boolean(roundSnap?.blind_rounds),
+      schedule,
       slug,
       title,
       url,
