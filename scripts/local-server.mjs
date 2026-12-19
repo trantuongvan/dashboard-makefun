@@ -331,12 +331,19 @@ export async function refreshLiveSnapshot() {
       }
       blindSlugs = [...blindSet];
       let idx = 0;
-      const workers = Array.from({ length: Math.min(6, blindSlugs.length) }, async () => {
+      const workers = Array.from({ length: Math.min(4, blindSlugs.length) }, async () => {
         while (idx < blindSlugs.length) {
           const slug = blindSlugs[idx++];
-          const r = await runNodeJson(cliPath, ["rounds", slug, "--json"], 12000);
-          const d = r.ok ? r.data : null;
-          if (d && (d.blind_rounds || Array.isArray(d.results))) {
+          let d = null;
+          for (let attempt = 0; attempt < 3; attempt++) {
+            const r = await runNodeJson(cliPath, ["rounds", slug, "--json"], 20000);
+            if (r.ok && r.data && (r.data.blind_rounds || Array.isArray(r.data.results))) {
+              d = r.data;
+              break;
+            }
+            if (attempt < 2) await new Promise((res) => setTimeout(res, 600 * (attempt + 1)));
+          }
+          if (d) {
             rounds[slug] = {
               at: nowIso,
               blind_rounds: d.blind_rounds
